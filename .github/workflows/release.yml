@@ -35,7 +35,7 @@ jobs:
           CGO_ENABLED: "1"
       - run: make vuln
       - run: make docs-check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: notes
           path: notes.md
