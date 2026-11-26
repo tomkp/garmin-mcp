@@ -1,0 +1,44 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't paste real data.** No keys, tokens, activity IDs or health values. `make live-check` prints the shape of each response without its values and is safe to paste. Security problems go through [private reporting](https://github.com/tomkp/garmin-mcp/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The tool and arguments you used, what you expected and what you got, including any error text.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `garmin-mcp version`
+    validations:
+      required: true
+  - type: dropdown
+    id: run
+    attributes:
+      label: How you run it
+      options:
+        - Binary, stdio
+        - Binary, http
+        - Docker, http
+        - Docker, stdio
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client
+      placeholder: Claude Code, Claude Desktop, ...
+  - type: textarea
+    id: shape
+    attributes:
+      label: Response shape
+      description: If an endpoint returned something unexpected, the output of `go run ./cmd/live-check -only <name>`.
+      render: text

@@ -1,0 +1,26 @@
+version: "2"
+
+linters:
+  settings:
+    errcheck:
+      # Closing something that was only read from, and cleaning up after a failure that is
+      # already being reported. Where a Close can lose written data (writeNew, the token
+      # cache) the code checks it.
+      exclude-functions:
+        - (io.Closer).Close
+        - (*os.File).Close
+        - (*github.com/modelcontextprotocol/go-sdk/mcp.ClientSession).Close
+        - os.Remove
+        - fmt.Fprint
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        # Error messages here are read by people and models, and several begin with "Garmin".
+        - -ST1005
+        - -QF1001

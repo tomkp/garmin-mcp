@@ -1,0 +1,24 @@
+# Copy example.env to .env and fill it in (GARMIN_PERSONAL_API_KEY and MCP_AUTH_TOKEN), then:
+#   docker compose run --rm garmin-mcp status   # check the key works
+#   docker compose up -d
+services:
+  garmin-mcp:
+    build: .
+    container_name: garmin-mcp
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Every request needs MCP_AUTH_TOKEN. If only this machine's clients use
+      # the server, publish it on loopback instead: "127.0.0.1:8080:8080".
+      - "8080:8080"
+    volumes:
+      - garmin-data:/data
+      # To save activity files (garmin_download_activity), mount a folder writable by
+      # UID 65532 and set GARMIN_FILES_DIR=/files in .env:
+      # - ./files:/files
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  garmin-data:

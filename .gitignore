@@ -1,0 +1,8 @@
+/bin/
+/dist/
+.env
+.env.*
+!example.env
+token*.json
+*.fit
+activity-*.zip
