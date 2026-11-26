@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Tool names, arguments, 
 
 ## Unreleased
 
+### Fixed
+
+- `garmin-mcp version` reports the real version for a binary installed with `go install`, rather than `0.0.0-dev`.
+
 ## 0.1.0 - 2026-11-26
 
 ### Added

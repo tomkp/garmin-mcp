@@ -1,6 +1,9 @@
 package tools
 
 import (
+	"runtime/debug"
+	"strings"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/tomkp/garmin-mcp/internal/config"
@@ -10,8 +13,26 @@ import (
 // Name is the MCP server name.
 const Name = "garmin-mcp"
 
+const devVersion = "0.0.0-dev"
+
 // Version is set at build time with -ldflags "-X github.com/tomkp/garmin-mcp/internal/tools.Version=1.2.3".
-var Version = "0.0.0-dev"
+// A binary built without that (go install ...@v1.2.3, say) takes the version Go recorded for
+// the module instead.
+var Version = devVersion
+
+func init() {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		Version = resolveVersion(Version, info.Main.Version)
+	}
+}
+
+// resolveVersion prefers the version set by the linker, then the module's.
+func resolveVersion(linked, module string) string {
+	if linked != devVersion || module == "" || module == "(devel)" {
+		return linked
+	}
+	return strings.TrimPrefix(module, "v")
+}
 
 func instructions(opts config.Tools) string {
 	s := "Read-only tools for the user's own Garmin Connect data, through Garmin's official Personal API: recorded activities, daily summaries (steps, calories, heart rate, stress, Body Battery, intensity minutes), sleep, HRV, blood oxygen, VO2 max, fitness age, weight, nutrition and women's health. Nothing here can change anything in Garmin Connect. " +

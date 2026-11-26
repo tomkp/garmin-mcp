@@ -592,3 +592,16 @@ func TestJoin(t *testing.T) {
 		t.Errorf("nil: %v", got)
 	}
 }
+
+func TestVersionComesFromTheLinkerThenTheModule(t *testing.T) {
+	for _, c := range []struct{ linked, module, want string }{
+		{"1.2.3", "v9.9.9", "1.2.3"},
+		{devVersion, "v1.2.3", "1.2.3"},
+		{devVersion, "", devVersion},
+		{devVersion, "(devel)", devVersion},
+	} {
+		if got := resolveVersion(c.linked, c.module); got != c.want {
+			t.Errorf("resolveVersion(%q, %q) = %q, want %q", c.linked, c.module, got, c.want)
+		}
+	}
+}
