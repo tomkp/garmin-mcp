@@ -151,8 +151,16 @@ func activityChecks(ctx context.Context, client *garmin.Client, depth int) int {
 	for _, c := range []struct{ name, path string }{
 		{"activity detail", "/activity-service/activity/" + id},
 		{"activity workouts", "/activity-service/activity/" + id + "/workouts"},
+		{"activity track", "/activity-service/activity/" + id + "/details?maxChartSize=10&maxPolylineSize=0"},
 	} {
-		v, err := client.GetAny(ctx, c.path, nil)
+		path, query, _ := strings.Cut(c.path, "?")
+		q := garmin.Query{}
+		for _, pair := range strings.Split(query, "&") {
+			if k, v, ok := strings.Cut(pair, "="); ok {
+				q[k] = v
+			}
+		}
+		v, err := client.GetAny(ctx, path, q)
 		if err != nil {
 			failed++
 			fmt.Printf("FAIL %-32s %v\n", c.name, short(err))

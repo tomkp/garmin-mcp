@@ -9,7 +9,7 @@ It is built on Garmin's official **[Personal API](https://developer.garmin.com/g
 > **"Am I recovered enough for intervals today?"**
 > *Probably not today. You slept 6h 05m against the 7h 50m Garmin says you needed, your overnight HRV was 41 ms, below your 48–62 ms baseline for the second night running, and your resting heart rate is 4 bpm above its two-week average. You've also done three hard sessions in five days. I'd keep today easy and move the intervals to Thursday. Want me to look at how last week's load compares with the month before?*
 
-Ask about your data in plain English. The assistant picks from **29 tools** to look things up. For example:
+Ask about your data in plain English. The assistant picks from **30 tools** to look things up. For example:
 
 - 🌅 *"Give me my morning briefing."*
 - 🏃 *"How did yesterday's run compare with my other long runs this month?"*
@@ -25,7 +25,7 @@ Ask about your data in plain English. The assistant picks from **29 tools** to l
 - **📅 Dates that just work.** Tools default to today or the last week and accept `today` and `yesterday`, and every result says which dates it covers. Ranges longer than Garmin accepts in one request (28 days for steps and stress, for example) are fetched in pieces and joined.
 - **🪶 Sized for a model.** Garmin's JSON comes back with its own field names but without the empty fields and account identifiers, and with long time series thinned to evenly spaced points. `fields` keeps only the dot paths you name, `raw: true` returns everything, and a result too big for the client is refused with advice on asking for less.
 - **🔄 Stays connected.** The key is exchanged for a 24-hour token that is cached, replaced before it expires and fetched again if Garmin rejects it. Replace an expired key file and the server picks it up without a restart.
-- **📥 Original files.** Save an activity's FIT file for tools that want the second-by-second track.
+- **⏱️ Inside an activity.** Pace, heart rate, elevation, power and cadence sampled from start to finish, for questions about pacing, splits and drift. The original FIT file can be saved too, for tools that want every reading.
 - **🎛️ Tunable.** Expose only the toolsets you need; women's health tools can be left out with one setting.
 - **🧪 Tested.** The test suite runs against a mock Personal API, and `make live-check` verifies every endpoint against your own account without printing a single value.
 - **🐳 Docker or a single binary.** Streamable HTTP for a long-running service (with a required bearer token), or stdio for desktop clients.
@@ -97,7 +97,7 @@ claude mcp add --transport http garmin http://<docker-host>:8080/mcp \
 | Toolset | What's covered |
 |---|---|
 | `account` | Whether the key is working, profile settings (units, time zone), heart rate zones, and a one-call overview of a day: daily summary, last night's sleep, overnight HRV and the week's activities |
-| `activities` | Recorded activities: list and filter by date and type, one activity's summary and splits, the workout it followed, activity types, and the original FIT file |
+| `activities` | Recorded activities: list and filter by date and type, one activity's summary, how it unfolded from start to finish (pace, heart rate, elevation, power), the workout it followed, activity types, and the original FIT file |
 | `health` | Daily summaries, steps, stress, hydration, Body Battery, heart rate through the day, HRV (one night or a trend), blood oxygen, VO2 max, fitness age and wellness activities |
 | `sleep` | One night in detail (stages, score, sleep need), or a summary of each night in a range |
 | `body` | Weight and body composition, weight goals, and the food log |
@@ -127,7 +127,7 @@ TZ=Europe/London                                  # which day "today" is (matter
 
 ## Known gaps
 
-- The Personal API doesn't offer everything the Garmin Connect app shows. The endpoints Garmin's own client documents don't include Training Status, Training Readiness, race predictions, gear, courses, training plans or golf, or second-by-second activity data as JSON (the FIT file has it). When Garmin adds endpoints, the `raw` toolset can reach them before this server has a tool for them.
+- The Personal API doesn't offer everything the Garmin Connect app shows. The endpoints Garmin's own client documents don't include Training Status, Training Readiness, race predictions, personal records, lap splits, gear, courses, training plans or golf. When Garmin adds endpoints, the `raw` toolset can reach them before this server has a tool for them.
 - Nothing can be written: no uploading activities, logging weight or editing anything.
 - Garmin doesn't publish rate limits for the Personal API. The server retries when it is told to slow down, but it doesn't pace itself.
 - Personal API keys expire (after a year at most) and can't be renewed by the server: create a new one when Garmin's reminder email arrives.

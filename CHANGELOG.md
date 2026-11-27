@@ -2,11 +2,24 @@
 
 All notable changes to this project are documented here. Tool names, arguments, prompts and configuration variables are the public API.
 
-## Unreleased
+## 0.2.0 - 2026-11-27
+
+### Added
+
+- `garmin_get_activity_track`: how an activity unfolded, as evenly spaced samples of distance, time, pace, heart rate, elevation, power, cadence and whatever else the sport and sensors recorded. `points` sets how many rows and `metrics` which columns; positions are left out unless asked for by name. The `analyse_activity` prompt uses it for pacing.
+
+### Changed
+
+- A `fields` path that matches nothing is now reported in the result's `hint`, with the fields available at the point where it stopped matching (`heartRate has: maxValue, minValue, restingValue`). Before, a hint appeared only when none of the requested fields existed.
+- Single timestamps that Garmin gives as milliseconds since 1970 (`sleepStartTimestampLocal`, `sleepEndTimestampGMT`, `timestampGMT` and the like) are now written as clock times such as `2026-03-10T22:51:48.0`, like Garmin's other timestamps. Time series and `raw: true` keep the numbers.
+- `garmin_get_weight` adds a note when a range has no weigh-ins, saying that `previousDateWeight` is from before it.
+- Empty results from `garmin_get_activity_workouts`, `garmin_get_hydration`, `garmin_get_weight_goals` and `garmin_get_wellness_activity_summaries` say what is missing, rather than suggesting the device doesn't record it.
+- The prompts ask `garmin_get_daily_summaries` for the few values they need (`bodyBattery.maxValue`, not all of `bodyBattery`), which makes their results much smaller.
 
 ### Fixed
 
 - `garmin-mcp version` reports the real version for a binary installed with `go install`, rather than `0.0.0-dev`.
+- The `days` argument of `garmin_get_weight`, `garmin_get_weight_goals` and `garmin_get_vo2_max` said the default was 7 days; it is 30, as it always was.
 
 ## 0.1.0 - 2026-11-26
 

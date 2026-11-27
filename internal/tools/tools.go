@@ -59,6 +59,12 @@ type Def struct {
 	SavesFiles bool
 	// Enums restricts string arguments to fixed values, keyed by argument name.
 	Enums map[string][]string
+	// Empty replaces the general note on a result with no data, for a tool where "nothing
+	// here" has a more likely reason than a device that doesn't record it.
+	Empty string
+	// Smaller replaces "Ask for fewer days" in the message refusing a result that is too
+	// large, for a tool whose size isn't set by a range of days.
+	Smaller string
 }
 
 func boolPtr(b bool) *bool { return &b }
@@ -110,13 +116,13 @@ func contains(list []string, s string) bool {
 
 // textResult renders a handler's value as JSON. It isn't indented: Garmin's data is
 // mostly numbers in nested lists, and indenting them nearly doubles the size.
-func textResult(v any, maxChars int) *mcp.CallToolResult {
+func textResult(v any, maxChars int, smaller string) *mcp.CallToolResult {
 	b, err := json.Marshal(v)
 	if err != nil {
 		b = []byte(fmt.Sprintf("%v", v))
 	}
 	if maxChars > 0 && len(b) > maxChars {
-		return errorResult(tooLarge(v, len(b), maxChars))
+		return errorResult(tooLarge(v, len(b), maxChars, smaller))
 	}
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}
 }
@@ -127,8 +133,12 @@ func errorResult(msg string) *mcp.CallToolResult {
 
 // tooLarge explains how to ask for less when a result is over the limit, naming the
 // fields there are to choose from.
-func tooLarge(v any, size, maxChars int) string {
-	msg := fmt.Sprintf("the result is %d characters, over this server's limit of %d (GARMIN_MAX_RESULT_CHARS). Ask for fewer days", size, maxChars)
+func tooLarge(v any, size, maxChars int, smaller string) string {
+	msg := fmt.Sprintf("the result is %d characters, over this server's limit of %d (GARMIN_MAX_RESULT_CHARS). ", size, maxChars)
+	if smaller != "" {
+		return msg + smaller + "."
+	}
+	msg += "Ask for fewer days"
 	out, _ := v.(Obj)
 	item := out["data"]
 	if item == nil {
@@ -172,7 +182,10 @@ func add[In any](c *Context, d Def, h func(ctx context.Context, in In) (any, err
 		if err != nil {
 			return errorResult(err.Error()), nil, nil
 		}
-		return textResult(out, c.MaxResultChars), nil, nil
+		if obj, ok := out.(Obj); ok && d.Empty != "" && obj["note"] == noData {
+			obj["note"] = d.Empty
+		}
+		return textResult(out, c.MaxResultChars, d.Smaller), nil, nil
 	})
 	if c.Registered != nil {
 		c.Registered[d.Name] = Info{Toolset: d.Toolset, SavesFiles: d.SavesFiles}

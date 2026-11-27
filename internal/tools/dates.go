@@ -21,9 +21,27 @@ type RangeArgs struct {
 	Days      *int   `json:"days,omitempty" jsonschema:"Instead of start_date: how many days to cover, ending on end_date (default 7)"`
 }
 
+// MonthArgs are RangeArgs for the tools that cover the last 30 days by default: what
+// they report changes too slowly for a week to show much.
+type MonthArgs struct {
+	StartDate string `json:"start_date,omitempty" jsonschema:"First day as YYYY-MM-DD (default: set by days)"`
+	EndDate   string `json:"end_date,omitempty" jsonschema:"Last day as YYYY-MM-DD, or today or yesterday (default: today)"`
+	Days      *int   `json:"days,omitempty" jsonschema:"Instead of start_date: how many days to cover, ending on end_date (default 30)"`
+}
+
+// rangeArgs applies the 30-day default.
+func (a MonthArgs) rangeArgs() RangeArgs {
+	r := RangeArgs(a)
+	if r.Days == nil && strings.TrimSpace(r.StartDate) == "" {
+		days := 30
+		r.Days = &days
+	}
+	return r
+}
+
 // dateHelp is the server instructions' explanation of the date arguments.
 const dateHelp = "Dates are YYYY-MM-DD in the user's own time zone; `today` and `yesterday` work too, and every result says which dates it covers, so you don't need to know today's date. " +
-	"Tools for one day take `date` (default today). Tools for several days take `end_date` (default today) with either `start_date` or `days` (default 7, so the last week); long ranges are fetched in pieces for you. " +
+	"Tools for one day take `date` (default today). Tools for several days take `end_date` (default today) with either `start_date` or `days` (default 7, so the last week, or 30 where the tool says so); long ranges are fetched in pieces for you. " +
 	"A night's sleep and its HRV belong to the day you woke up. "
 
 // now is the clock that "today" comes from; tests replace it.

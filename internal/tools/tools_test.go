@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -101,8 +102,8 @@ func (e *env) tools() map[string]*mcp.Tool {
 
 func TestToolsetsAndAnnotations(t *testing.T) {
 	all := newEnv(t).tools()
-	if len(all) != 29 {
-		t.Errorf("%d tools with everything on, want 29", len(all))
+	if len(all) != 30 {
+		t.Errorf("%d tools with everything on, want 30", len(all))
 	}
 	for name, tool := range all {
 		saves := name == "garmin_download_activity"
@@ -237,14 +238,21 @@ func TestNoDataIsExplained(t *testing.T) {
 	e.mock.JSON("/usersummary-service/stats/hydration/daily/2026-03-05/2026-03-11", []any{})
 	e.mock.JSON("/sleep-service/sleep/dailySleep", map[string]any{"deviceRemCapable": true, "retro": false})
 	e.mock.JSON("/goal-service/goal/user/effective/weightgoal/2026-02-10/2026-03-11", map[string]any{"userGoals": []any{}, "userGoalRanges": nil})
-	for name, out := range map[string]map[string]any{
-		"summary":   e.ok("garmin_get_menstrual_cycle_summary", nil),
-		"hydration": e.ok("garmin_get_hydration", nil),
-		"sleep":     e.ok("garmin_get_sleep", map[string]any{"date": "2026-01-01"}),
-		"goals":     e.ok("garmin_get_weight_goals", nil),
+	e.mock.JSON("/activity-service/activity/7/workouts", []any{})
+	for _, c := range []struct {
+		name string
+		out  map[string]any
+		want string
+	}{
+		{"summary", e.ok("garmin_get_menstrual_cycle_summary", nil), "no data"},
+		{"sleep", e.ok("garmin_get_sleep", map[string]any{"date": "2026-01-01"}), "no data"},
+		// Where nothing recorded has a likelier reason than the device, the note gives it.
+		{"hydration", e.ok("garmin_get_hydration", nil), "No hydration was logged"},
+		{"goals", e.ok("garmin_get_weight_goals", nil), "No weight goal"},
+		{"workouts", e.ok("garmin_get_activity_workouts", map[string]any{"activity_id": 7}), "didn't follow a structured workout"},
 	} {
-		if note, _ := out["note"].(string); !strings.Contains(note, "no data") {
-			t.Errorf("%s: %v", name, out)
+		if note, _ := c.out["note"].(string); !strings.Contains(note, c.want) {
+			t.Errorf("%s: %v", c.name, c.out)
 		}
 	}
 }
@@ -603,5 +611,164 @@ func TestVersionComesFromTheLinkerThenTheModule(t *testing.T) {
 		if got := resolveVersion(c.linked, c.module); got != c.want {
 			t.Errorf("resolveVersion(%q, %q) = %q, want %q", c.linked, c.module, got, c.want)
 		}
+	}
+}
+
+func TestFieldsThatMatchNothingAreNamedWithWhatThereIs(t *testing.T) {
+	days := []any{
+		map[string]any{"calendarDate": "2026-03-01", "heartRate": map[string]any{"restingValue": 50, "maxValue": 120}},
+		map[string]any{"calendarDate": "2026-03-02", "heartRate": map[string]any{"restingValue": 51, "minValue": 44}, "steps": 9000},
+	}
+	picked, hint := selectFields(days, []string{"calendarDate", "heartRate.restingHeartRate", "heartRate.avg", "nope", "calendarDate.year"})
+	if b, _ := json.Marshal(picked); string(b) != `[{"calendarDate":"2026-03-01"},{"calendarDate":"2026-03-02"}]` {
+		t.Errorf("picked: %s", b)
+	}
+	for _, want := range []string{
+		"heartRate.restingHeartRate, heartRate.avg (heartRate has: maxValue, minValue, restingValue)",
+		"nope (available fields: calendarDate, heartRate, steps)",
+		"calendarDate.year (calendarDate has no fields inside it)",
+	} {
+		if !strings.Contains(hint, want) {
+			t.Errorf("hint lacks %q: %s", want, hint)
+		}
+	}
+
+	// A field that only some items have was found, and so was everything here.
+	if _, hint := selectFields(days, []string{"steps", "heartRate.minValue", "heartRate"}); hint != "" {
+		t.Errorf("unexpected hint: %s", hint)
+	}
+	// Nothing matched at all: an empty result of the same kind, and a hint.
+	picked, hint = selectFields(days, []string{"nope"})
+	if b, _ := json.Marshal(picked); string(b) != `[]` || !strings.Contains(hint, "available fields: calendarDate") {
+		t.Errorf("none matched: %s, %s", b, hint)
+	}
+}
+
+func TestARangeWithoutWeighInsSaysSo(t *testing.T) {
+	e := newEnv(t)
+	// The default range is the last 30 days.
+	e.mock.JSON("/weight-service/weight/range/2026-02-10/2026-03-11", map[string]any{
+		"dailyWeightSummaries": []any{},
+		"previousDateWeight":   map[string]any{"calendarDate": "2026-01-02", "weight": 70000.0},
+		"totalAverage":         map[string]any{"from": 1, "until": 2},
+	})
+	out := e.ok("garmin_get_weight", nil)
+	if note, _ := out["note"].(string); out["days"] != float64(30) || !strings.Contains(note, "no weigh-ins") || !strings.Contains(note, "previousDateWeight") {
+		t.Errorf("no weigh-ins: %v", out)
+	}
+
+	e.mock.JSON("/weight-service/weight/range/2026-03-01/2026-03-11", map[string]any{
+		"dailyWeightSummaries": []any{map[string]any{"summaryDate": "2026-03-04", "maxWeight": 70000.0}},
+	})
+	if out := e.ok("garmin_get_weight", map[string]any{"start_date": "2026-03-01"}); out["note"] != nil {
+		t.Errorf("weigh-ins: %v", out)
+	}
+}
+
+func TestSingleTimestampsBecomeClockTimes(t *testing.T) {
+	night := map[string]any{
+		// Garmin's Local timestamps already count in the user's zone: this is 00:04:13 on their clock, an hour ahead of GMT.
+		"sleepStartTimestampLocal": json.Number("1784505853000"),
+		"sleepStartTimestampGMT":   json.Number("1784502253000"),
+		"startTimestampGMT":        "2026-07-20T00:00:00.0",
+		"id":                       json.Number("1784505853000"),
+		"awakeCount":               json.Number("2"),
+		"readings":                 []any{[]any{json.Number("1784505853000"), json.Number("55")}},
+	}
+	b, _ := json.Marshal(tidy(night))
+	want := `{"awakeCount":2,"id":1784505853000,"readings":[[1784505853000,55]],"sleepStartTimestampGMT":"2026-07-19T23:04:13.0","sleepStartTimestampLocal":"2026-07-20T00:04:13.0","startTimestampGMT":"2026-07-20T00:00:00.0"}`
+	if string(b) != want {
+		t.Errorf("tidy:\n got %s\nwant %s", b, want)
+	}
+}
+
+func TestActivityTrackIsATableOfTheMetricsAskedFor(t *testing.T) {
+	e := newEnv(t)
+	// Descriptors come in no particular order: metricsIndex is the position in each row.
+	descriptors := []any{
+		map[string]any{"metricsIndex": 2, "key": "directHeartRate", "unit": map[string]any{"key": "bpm"}},
+		map[string]any{"metricsIndex": 0, "key": "directLatitude", "unit": map[string]any{"key": "dd"}},
+		map[string]any{"metricsIndex": 4, "key": "sumDistance", "unit": map[string]any{"key": "meter"}},
+		map[string]any{"metricsIndex": 1, "key": "sumDuration", "unit": map[string]any{"key": "second"}},
+		map[string]any{"metricsIndex": 3, "key": "directPower", "unit": map[string]any{"key": "watt"}},
+		map[string]any{"metricsIndex": 5, "key": "directSpeed", "unit": map[string]any{"key": "mps"}},
+	}
+	var samples []any
+	for i := 0; i < 25; i++ {
+		// Power was never recorded; heart rate is missing from the first sample.
+		var hr any = 140 + i
+		if i == 0 {
+			hr = nil
+		}
+		samples = append(samples, map[string]any{"metrics": []any{50.123456789, i * 10, hr, nil, float64(i) * 33.3333333, 3.3333333}})
+	}
+	var asked url.Values
+	e.mock.Handle("/activity-service/activity/7/details", func(r garmintest.Request) (int, any) {
+		asked = r.Query
+		return 200, map[string]any{"activityId": 7, "totalMetricsCount": 1800, "metricDescriptors": descriptors, "activityDetailMetrics": samples}
+	})
+
+	out := e.ok("garmin_get_activity_track", map[string]any{"activity_id": 7, "points": 5})
+	if asked.Get("maxChartSize") != "5" || asked.Get("maxPolylineSize") != "0" {
+		t.Errorf("asked Garmin for %v", asked)
+	}
+	if b, _ := json.Marshal(out["columns"]); string(b) != `["sumDuration","sumDistance","directSpeed","directHeartRate"]` {
+		t.Errorf("columns: %s", b)
+	}
+	if b, _ := json.Marshal(out["units"]); string(b) != `{"directHeartRate":"bpm","directSpeed":"mps","sumDistance":"meter","sumDuration":"second"}` {
+		t.Errorf("units: %s", b)
+	}
+	// Exactly 5 of the 25 samples, evenly spaced with both ends; values rounded to two places.
+	if b, _ := json.Marshal(out["rows"]); string(b) != `[[0,0,3.33,null],[60,200,3.33,146],[120,400,3.33,152],[180,600,3.33,158],[240,800,3.33,164]]` {
+		t.Errorf("rows: %s", b)
+	}
+	if b, _ := json.Marshal(out["left_out"]); string(b) != `["directLatitude"]` || out["points"] != float64(5) || out["recorded_points"] != float64(1800) {
+		t.Errorf("left out %s, points %v of %v", b, out["points"], out["recorded_points"])
+	}
+
+	// Named metrics come back in the order asked for, positions unrounded, with a hint
+	// for one that wasn't recorded and the rest listed as left out.
+	out = e.ok("garmin_get_activity_track", map[string]any{"activity_id": 7, "points": 2, "metrics": []string{"directLatitude", "sumDistance", "directBikeCadence"}})
+	rows, _ := json.Marshal(out["rows"])
+	hint, _ := out["hint"].(string)
+	if string(rows) != `[[50.123456789,0],[50.123456789,800]]` || !strings.Contains(hint, "directBikeCadence") || !strings.Contains(hint, "It has: sumDuration, sumDistance") {
+		t.Errorf("named metrics: %s, hint %q", rows, hint)
+	}
+	if b, _ := json.Marshal(out["left_out"]); string(b) != `["sumDuration","directSpeed","directHeartRate","directPower"]` {
+		t.Errorf("left out: %s", b)
+	}
+
+	if _, errText := e.call("garmin_get_activity_track", map[string]any{"activity_id": 7, "metrics": []string{"nope"}}); !strings.Contains(errText, "It has: sumDuration") {
+		t.Errorf("no metric matched: %q", errText)
+	}
+	if _, errText := e.call("garmin_get_activity_track", map[string]any{"activity_id": 7, "points": 1}); !strings.Contains(errText, "between 2 and 2000") {
+		t.Errorf("points: %q", errText)
+	}
+	raw := e.ok("garmin_get_activity_track", map[string]any{"activity_id": 7, "raw": true})
+	if data, _ := raw["data"].(map[string]any); data["metricDescriptors"] == nil || raw["rows"] != nil {
+		t.Errorf("raw: %v", raw)
+	}
+
+	e.mock.JSON("/activity-service/activity/8/details", map[string]any{"activityId": 8, "detailsAvailable": false, "metricDescriptors": nil, "activityDetailMetrics": nil})
+	if note, _ := e.ok("garmin_get_activity_track", map[string]any{"activity_id": 8})["note"].(string); !strings.Contains(note, "no track") {
+		t.Errorf("no track: %q", note)
+	}
+}
+
+func TestATrackThatIsTooLargeSaysHowToShrinkIt(t *testing.T) {
+	small := config.AllTools()
+	small.MaxResultChars = 200
+	e := newEnv(t, small)
+	var samples []any
+	for i := 0; i < 100; i++ {
+		samples = append(samples, map[string]any{"metrics": []any{i, i * 3}})
+	}
+	e.mock.JSON("/activity-service/activity/7/details", map[string]any{
+		"metricDescriptors":     []any{map[string]any{"metricsIndex": 0, "key": "sumDuration"}, map[string]any{"metricsIndex": 1, "key": "sumDistance"}},
+		"activityDetailMetrics": samples,
+	})
+	_, errText := e.call("garmin_get_activity_track", map[string]any{"activity_id": 7})
+	if !strings.Contains(errText, "fewer points, or name fewer metrics") || strings.Contains(errText, "fewer days") {
+		t.Errorf("too large: %q", errText)
 	}
 }

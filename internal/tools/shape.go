@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 // ShapeArgs control how much of Garmin's response a tool returns.
@@ -14,7 +15,7 @@ type ShapeArgs struct {
 }
 
 // shapeHelp is the server instructions' explanation of the shaping arguments.
-const shapeHelp = "Results are Garmin's own JSON with its field names, tidied to save space: empty fields and account identifiers are left out, and long time series (heart rate through the day, HRV readings) are thinned to evenly spaced points, noted under `thinned`. " +
+const shapeHelp = "Results are Garmin's own JSON with its field names, tidied to save space: empty fields and account identifiers are left out, single timestamps are written as clock times, and long time series (heart rate through the day, HRV readings) are thinned to evenly spaced points, noted under `thinned`. " +
 	"Pass `fields` (dot paths such as sleepScores.overall.value) to keep only what you need, or `raw: true` for everything. "
 
 // maxSeries is how many points of a time series are kept unless raw is asked for.
@@ -29,8 +30,9 @@ var noise = map[string]bool{
 	"userInfoDto": true, "uuid": true, "activityUUID": true, "deviceId": true,
 }
 
-// tidy drops null and empty fields and the noise fields. Items of a list are never
-// dropped: lists such as [timestamp, value] are positional.
+// tidy drops null and empty fields and the noise fields, and writes single timestamps
+// given in milliseconds as clock times. Items of a list are never dropped or changed:
+// lists such as [timestamp, value] are positional.
 func tidy(v any) any {
 	switch x := v.(type) {
 	case map[string]any:
@@ -43,6 +45,11 @@ func tidy(v any) any {
 			if isEmpty(val) {
 				continue
 			}
+			if isClockKey(k) {
+				if s, ok := clockString(val); ok {
+					val = s
+				}
+			}
 			out[k] = val
 		}
 		return out
@@ -54,6 +61,41 @@ func tidy(v any) any {
 		return out
 	}
 	return v
+}
+
+// isClockKey reports whether a field holds one moment in time, by Garmin's naming:
+// sleepStartTimestampLocal, sleepEndTimestampGMT, timestampGMT and so on.
+func isClockKey(k string) bool {
+	k = strings.ToLower(k)
+	return strings.HasSuffix(k, "timestamplocal") || strings.HasSuffix(k, "timestampgmt")
+}
+
+// clockString renders a count of milliseconds since 1970 the way Garmin writes its other
+// timestamps (2026-03-10T22:51:48.0). A field ending Local already counts in the user's
+// own time zone, so no zone is applied: the result is the time on their clock.
+func clockString(v any) (string, bool) {
+	var ms int64
+	switch x := v.(type) {
+	case json.Number:
+		n, err := x.Int64()
+		if err != nil {
+			return "", false
+		}
+		ms = n
+	case float64:
+		ms = int64(x)
+	case int64:
+		ms = x
+	case int:
+		ms = int64(x)
+	default:
+		return "", false
+	}
+	// Anything outside 1973 to 5138 isn't a millisecond timestamp.
+	if ms < 1e11 || ms >= 1e14 {
+		return "", false
+	}
+	return time.UnixMilli(ms).UTC().Format("2006-01-02T15:04:05") + ".0", true
 }
 
 func isEmpty(v any) bool {
@@ -182,45 +224,124 @@ func containsFold(v any, q string) bool {
 }
 
 // selectFields keeps only the requested fields of an object, or of each item of a list.
-// When none of them exist, the hint names the fields that do.
+// The hint names each requested field that wasn't found anywhere, and the fields there are
+// to choose from at the point where its path stopped matching.
 func selectFields(v any, fields []string) (any, string) {
 	var paths [][]string
-	var names []string
 	for _, f := range fields {
 		f = strings.Trim(strings.TrimSpace(f), ".")
 		if f == "" {
 			continue
 		}
 		paths = append(paths, strings.Split(f, "."))
-		names = append(names, f)
 	}
 	if len(paths) == 0 {
 		return v, ""
 	}
 	picked, ok := pick(v, paths)
-	if ok {
-		return picked, ""
-	}
-	var first map[string]any
-	switch x := v.(type) {
-	case map[string]any:
-		first = x
-		picked = Obj{}
-	case []any:
-		picked = []any{}
-		if len(x) > 0 {
-			first, _ = x[0].(map[string]any)
+	if !ok {
+		switch v.(type) {
+		case map[string]any:
+			picked = Obj{}
+		case []any:
+			picked = []any{}
 		}
 	}
-	if first == nil {
-		return picked, ""
+	return picked, missingHint(v, paths)
+}
+
+// missingHint describes the paths that match nothing in v, grouped by where they stopped
+// matching so the fields available there are listed once.
+func missingHint(v any, paths [][]string) string {
+	type group struct {
+		names []string
+		avail []string
 	}
-	avail := make([]string, 0, len(first))
-	for k := range first {
-		avail = append(avail, k)
+	groups := map[string]*group{}
+	var order []string
+	for _, p := range paths {
+		depth, avail := resolve(v, p)
+		if depth == len(p) {
+			continue
+		}
+		at := strings.Join(p[:depth], ".")
+		g := groups[at]
+		if g == nil {
+			g = &group{avail: avail}
+			groups[at] = g
+			order = append(order, at)
+		}
+		g.names = append(g.names, strings.Join(p, "."))
 	}
-	sort.Strings(avail)
-	return picked, fmt.Sprintf("None of the requested fields (%s) exist. Available fields: %s.", strings.Join(names, ", "), strings.Join(avail, ", "))
+	if len(order) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(order))
+	for _, at := range order {
+		g := groups[at]
+		where := "available fields: "
+		if at != "" {
+			where = at + " has: "
+		}
+		switch {
+		case len(g.avail) > 0:
+			parts = append(parts, fmt.Sprintf("%s (%s%s)", strings.Join(g.names, ", "), where, strings.Join(g.avail, ", ")))
+		case at != "":
+			parts = append(parts, fmt.Sprintf("%s (%s has no fields inside it)", strings.Join(g.names, ", "), at))
+		default:
+			parts = append(parts, strings.Join(g.names, ", "))
+		}
+	}
+	return "These requested fields were not found, so they were left out: " + strings.Join(parts, "; ") + "."
+}
+
+// resolve follows path into v, through each item of any list on the way, and reports how
+// many of its segments matched somewhere. When that is fewer than all of them, avail lists
+// the fields at the point where the best attempt stopped.
+func resolve(v any, path []string) (depth int, avail []string) {
+	if len(path) == 0 {
+		return 0, nil
+	}
+	switch x := v.(type) {
+	case []any:
+		keys := map[string]bool{}
+		for _, e := range x {
+			d, a := resolve(e, path)
+			if d == len(path) {
+				return d, nil
+			}
+			if d > depth {
+				depth, keys = d, map[string]bool{}
+			}
+			if d == depth {
+				for _, k := range a {
+					keys[k] = true
+				}
+			}
+		}
+		return depth, sortedKeys(keys)
+	case map[string]any:
+		val, ok := x[path[0]]
+		if !ok {
+			keys := make(map[string]bool, len(x))
+			for k := range x {
+				keys[k] = true
+			}
+			return 0, sortedKeys(keys)
+		}
+		d, a := resolve(val, path[1:])
+		return d + 1, a
+	}
+	return 0, nil
+}
+
+func sortedKeys(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // pick copies the paths that exist in v, keeping their nesting. Lists along a path are

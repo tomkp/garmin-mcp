@@ -7,7 +7,7 @@ import (
 
 // unitsHelp is the server instructions' explanation of Garmin's units.
 const unitsHelp = "Garmin's units: distances and elevations in metres, durations in seconds (fields ending InMillis or InMilliseconds are milliseconds), speeds in metres per second, weights in grams, heart rate in beats per minute, HRV in milliseconds. " +
-	"Timestamps are ISO strings, or numbers counting milliseconds since 1970; fields ending Local are in the user's own time zone and fields ending GMT are UTC. Convert to the user's preferred units (garmin_get_profile says whether they use metric or statute) when you report. "
+	"Timestamps are ISO strings (inside a time series, and with raw: true, numbers counting milliseconds since 1970); fields ending Local are in the user's own time zone and fields ending GMT are UTC. Convert to the user's preferred units (garmin_get_profile says whether they use metric or statute) when you report. "
 
 // dayIn and rangeIn are the arguments of the plain one-day and several-day tools.
 type dayIn struct {
@@ -17,6 +17,11 @@ type dayIn struct {
 
 type rangeIn struct {
 	RangeArgs
+	ShapeArgs
+}
+
+type monthIn struct {
+	MonthArgs
 	ShapeArgs
 }
 

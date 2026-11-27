@@ -28,6 +28,7 @@ These are enforced by garmin-mcp, not Garmin: the key itself can still read ever
 - Only GET requests are sent, apart from the POST that exchanges the key for a token.
 - Tool annotations mark every tool read-only except the one that saves a file.
 - Account identifiers (profile IDs, owner names and profile image URLs) are left out of results unless `raw: true` is asked for.
+- `garmin_get_activity_track` leaves positions out unless the model asks for `directLatitude` and `directLongitude` by name, and never fetches the route's polyline. An activity's summary still carries its start and end coordinates.
 - Women's health tools tell the model to fetch that data only when asked about it. That is guidance, not enforcement; leave the toolset out if you want a guarantee.
 
 ## The key and token

@@ -187,8 +187,8 @@ func registerActivities(c *Context) {
 	add(c, Def{
 		Toolset: "activities", Name: "garmin_get_activity", Title: "Get an activity",
 		Description: "Everything Garmin summarises about one activity: its type, place and time zone, a summary (distance, durations, speeds, heart rate, power, cadence, elevation, temperature, training effect, calories, Body Battery change, intensity minutes) and split summaries. " +
-			"Get the activity_id from garmin_list_activities. It doesn't include the second-by-second track" +
-			c.ifTool("garmin_download_activity", "; garmin_download_activity saves the original file, which does") + ".",
+			"Get the activity_id from garmin_list_activities. It doesn't include how the activity unfolded: garmin_get_activity_track samples it from start to finish" +
+			c.ifTool("garmin_download_activity", ", and garmin_download_activity saves the original file with every reading") + ".",
 	}, func(ctx context.Context, a struct {
 		ActivityID int64 `json:"activity_id" jsonschema:"The activity's ID, from garmin_list_activities"`
 		ShapeArgs
@@ -203,9 +203,12 @@ func registerActivities(c *Context) {
 		return a.shape(Obj{"activity_id": a.ActivityID}, v, false), nil
 	})
 
+	registerTrack(c)
+
 	add(c, Def{
 		Toolset: "activities", Name: "garmin_get_activity_workouts", Title: "Get an activity's workouts",
 		Description: "The structured workouts that were followed during an activity: each workout's name and sport, and its steps. Empty when the activity wasn't a planned workout. Get the activity_id from garmin_list_activities.",
+		Empty:       "This activity didn't follow a structured workout.",
 	}, func(ctx context.Context, a struct {
 		ActivityID int64 `json:"activity_id" jsonschema:"The activity's ID, from garmin_list_activities"`
 		ShapeArgs
