@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Tool names, arguments, prompts and configuration variables are the public API.
 
+## 0.3.3 - 2026-11-28
+
+### Changed
+
+- The server suggests a chart for questions about trends, in assistants that can draw one.
+
 ## 0.3.2 - 2026-11-28
 
 ### Added

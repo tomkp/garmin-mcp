@@ -35,6 +35,8 @@ You need a Garmin Connect account and Claude. Setting up takes a couple of minut
 
 Start a new chat and ask *"How did I sleep last night?"*. It works on macOS and Windows.
 
+If Claude says it can't see your Garmin data, or suggests a different connector, the extension is switched off. Open **Settings → Extensions**, switch Garmin Connect on and start a new chat.
+
 ### Claude Code
 
 With [Homebrew](https://brew.sh), on macOS or Linux:
@@ -60,7 +62,7 @@ Windows and Linux downloads, Docker, and other assistants such as Cursor are cov
 
 ## What it can't do
 
-- Garmin's Personal API doesn't offer everything the Garmin Connect app shows. Training Status, Training Readiness, race predictions, personal records, lap splits, gear, courses and training plans aren't available.
+- Garmin's Personal API doesn't offer everything the Garmin Connect app shows. Training Status, Training Readiness, race predictions, personal records, lap splits, gear, courses and training plans aren't available. Sleep comes as time in each stage, not the stage-by-stage night.
 - Nothing can be written: no uploading activities, logging weight or editing anything.
 - Keys expire, after a year at most. Garmin emails you beforehand; create a new one and paste it in.
 - It is for your own data. One key belongs to one person.
