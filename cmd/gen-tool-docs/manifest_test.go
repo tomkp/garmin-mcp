@@ -55,7 +55,11 @@ func TestManifestIconExists(t *testing.T) {
 	if err := json.Unmarshal(manifest("1.2.3", nil, nil), &m); err != nil {
 		t.Fatal(err)
 	}
-	// `make bundle` copies it from packaging/ to the root of the bundle.
+	// `make bundle` copies it from packaging/ to the root of the bundle. The image build
+	// runs the tests with only the Go source, where there is nothing to check.
+	if _, err := os.Stat("../../packaging"); err != nil {
+		t.Skip("no packaging directory here")
+	}
 	if _, err := os.Stat("../../packaging/" + m.Icon); err != nil {
 		t.Error(err)
 	}
