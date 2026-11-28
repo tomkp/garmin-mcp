@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Tool names, arguments, prompts and configuration variables are the public API.
 
+## 0.3.1 - 2026-11-28
+
+### Added
+
+- An MCP Bundle for Claude Desktop: download `garmin-mcp.mcpb` from the release and open it to install the server and enter your key, without a terminal. One file covers macOS (Apple silicon and Intel) and Windows.
+
 ## 0.3.0 - 2026-11-28
 
 ### Added

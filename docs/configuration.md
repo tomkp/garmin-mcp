@@ -49,6 +49,8 @@ The server checks the configuration at startup and exits with a clear message if
 
 ## Connecting MCP clients
 
+**Claude Desktop:** open the `garmin-mcp.mcpb` bundle from the [latest release](https://github.com/tomkp/garmin-mcp/releases/latest). Its settings are the Personal API key (`GARMIN_PERSONAL_API_KEY`, kept in the system keychain), the toolsets (`GARMIN_TOOLSETS`) and a folder for downloaded activities (`GARMIN_FILES_DIR`); change them later under **Settings → Extensions**. Other variables keep their defaults.
+
 `garmin-mcp setup` adds the server to Claude Code for you. To do it yourself:
 
 **Claude Code (stdio)**, with the key in its default file:
