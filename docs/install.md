@@ -8,6 +8,8 @@ Every route needs a Personal API key: sign in to Garmin Connect, open [Settings 
 
 Download [garmin-mcp.mcpb](https://github.com/tomkp/garmin-mcp/releases/latest/download/garmin-mcp.mcpb) and open it, or drag it into **Settings → Extensions**. Choose **Install**, paste your key when Claude asks for it (it is kept in your system's keychain), and switch the extension on if it is still shown as disabled. Then start a new chat. The one file works on macOS (Apple silicon and Intel) and Windows.
 
+If Claude says it can't see your Garmin data, or suggests a different connector, the extension is switched off. Open **Settings → Extensions**, switch Garmin Connect on and start a new chat.
+
 ## Homebrew
 
 ```sh
