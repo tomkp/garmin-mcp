@@ -2,7 +2,7 @@
 
 # garmin-mcp
 
-**Ask Claude about your Garmin data.**
+**Ask Claude about your Garmin data.** · [tomkp.github.io/garmin-mcp](https://tomkp.github.io/garmin-mcp/)
 
 garmin-mcp connects Claude, and other AI assistants, to your Garmin Connect account. You ask about your runs, rides, sleep and recovery in plain English, and the answer comes from your own numbers rather than general advice.
 
