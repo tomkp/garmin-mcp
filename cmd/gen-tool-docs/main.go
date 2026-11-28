@@ -1,7 +1,8 @@
 // Command gen-tool-docs writes docs/tools.md from the registered tools and
 // prompts, so the reference can't drift from the code. With -check it fails
 // when the committed file is out of date. With -manifest it prints the manifest
-// of the MCP Bundle instead (see manifest.go).
+// of the MCP Bundle instead, and with -server-json the MCP Registry's listing
+// (see manifest.go).
 package main
 
 import (
@@ -114,7 +115,16 @@ func main() {
 	check := flag.Bool("check", false, "fail if docs/tools.md is out of date instead of writing it")
 	out := flag.String("o", "docs/tools.md", "output file")
 	bundle := flag.String("manifest", "", "print the MCP Bundle's manifest.json for this `version` instead")
+	registry := flag.String("server-json", "", "print the MCP Registry's server.json for this `version` instead; needs -sha256")
+	sum := flag.String("sha256", "", "the SHA-256 of that version's garmin-mcp.mcpb, for -server-json")
 	flag.Parse()
+	if *registry != "" {
+		if len(*sum) != 64 {
+			log.Fatal("-server-json needs -sha256, the 64-character checksum of the release's garmin-mcp.mcpb")
+		}
+		_, _ = os.Stdout.Write(serverJSON(*registry, strings.ToLower(*sum)))
+		return
+	}
 
 	// A client that is never used: listing tools doesn't touch Garmin.
 	client, err := garmin.New(config.Garmin{APIURL: "https://invalid", Timeout: 1e9})

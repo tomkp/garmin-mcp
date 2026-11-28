@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Tool names, arguments, prompts and configuration variables are the public API.
 
+## 0.3.2 - 2026-11-28
+
+### Added
+
+- The Claude Desktop bundle has an icon.
+- Releases are listed in the MCP Registry as `io.github.tomkp/garmin-mcp`.
+
 ## 0.3.1 - 2026-11-28
 
 ### Added

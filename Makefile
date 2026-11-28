@@ -2,7 +2,7 @@ VERSION ?= 0.0.0-dev
 LDFLAGS := -s -w -X github.com/tomkp/garmin-mcp/internal/tools.Version=$(VERSION)
 export CGO_ENABLED := 0
 
-.PHONY: build dist bundle test lint vuln docs docs-check image clean live-check live-check-ranges
+.PHONY: build dist bundle icon test lint vuln docs docs-check image clean live-check live-check-ranges
 
 build:
 	go build -trimpath -ldflags "$(LDFLAGS)" -o bin/garmin-mcp ./cmd/garmin-mcp
@@ -40,10 +40,14 @@ bundle:
 	codesign --sign - --force dist/bundle/server/garmin-mcp
 	GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/bundle/server/garmin-mcp.exe ./cmd/garmin-mcp
 	go run ./cmd/gen-tool-docs -manifest $(VERSION) > dist/bundle/manifest.json
-	cp LICENSE dist/bundle/
+	cp LICENSE packaging/icon.png dist/bundle/
 	rm -f dist/garmin-mcp.mcpb
 	cd dist/bundle && zip -qr -X -9 ../garmin-mcp.mcpb .
 	rm -r dist/bundle
+
+# Renders the bundle's icon from its SVG source (needs rsvg-convert, from librsvg).
+icon:
+	rsvg-convert -w 512 -h 512 packaging/icon.svg -o packaging/icon.png
 
 test:
 	go test ./...

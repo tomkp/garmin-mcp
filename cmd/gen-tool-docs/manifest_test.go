@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -45,5 +47,57 @@ func TestManifest(t *testing.T) {
 	}
 	if len(m.UserConfig) != len(m.Server.McpConfig.Env) {
 		t.Errorf("%d settings but %d are passed to the server", len(m.UserConfig), len(m.Server.McpConfig.Env))
+	}
+}
+
+func TestManifestIconExists(t *testing.T) {
+	var m struct{ Icon string }
+	if err := json.Unmarshal(manifest("1.2.3", nil, nil), &m); err != nil {
+		t.Fatal(err)
+	}
+	// `make bundle` copies it from packaging/ to the root of the bundle.
+	if _, err := os.Stat("../../packaging/" + m.Icon); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestServerJSON(t *testing.T) {
+	var m struct {
+		Name, Description, Version string
+		Packages                   []struct {
+			Identifier, FileSha256 string
+			EnvironmentVariables   []struct{ Name string }
+		}
+	}
+	sum := strings.Repeat("ab", 32)
+	if err := json.Unmarshal(serverJSON("1.2.3", sum), &m); err != nil {
+		t.Fatal(err)
+	}
+	if n := len([]rune(m.Description)); n > 100 {
+		t.Errorf("the description is %d characters; the registry allows 100", n)
+	}
+	if len(m.Packages) != 1 {
+		t.Fatalf("packages = %+v", m.Packages)
+	}
+	p := m.Packages[0]
+	if p.Identifier != "https://github.com/tomkp/garmin-mcp/releases/download/v1.2.3/garmin-mcp.mcpb" || p.FileSha256 != sum {
+		t.Errorf("package = %+v", p)
+	}
+	// The registry lists the same settings the bundle asks for.
+	var bundle struct {
+		Server struct {
+			McpConfig struct{ Env map[string]string } `json:"mcp_config"`
+		}
+	}
+	if err := json.Unmarshal(manifest("1.2.3", nil, nil), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range p.EnvironmentVariables {
+		if _, ok := bundle.Server.McpConfig.Env[v.Name]; !ok {
+			t.Errorf("%s is listed in the registry but the bundle doesn't set it", v.Name)
+		}
+	}
+	if len(p.EnvironmentVariables) != len(bundle.Server.McpConfig.Env) {
+		t.Errorf("%d variables listed, %d set by the bundle", len(p.EnvironmentVariables), len(bundle.Server.McpConfig.Env))
 	}
 }
