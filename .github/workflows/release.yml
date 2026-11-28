@@ -99,6 +99,24 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           push: true
 
+  # The MCP Bundle that Claude Desktop installs with a double-click. It is built on a Mac
+  # because the universal macOS binary inside it needs lipo and codesign.
+  bundle:
+    needs: [check, binaries]
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make bundle VERSION=${{ needs.check.outputs.version }}
+      - name: Add it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/garmin-mcp.mcpb
+
   # Updates the formula in the tap so `brew install tomkp/tap/garmin-mcp` gets this release.
   # It pushes with a deploy key for the tap, kept in the HOMEBREW_TAP_DEPLOY_KEY secret;
   # without the secret the job does nothing. Pre-releases don't reach the tap.

@@ -28,6 +28,7 @@ Ask about your data in plain English. The assistant picks from **30 tools** to l
 - **⏱️ Inside an activity.** Pace, heart rate, elevation, power and cadence sampled from start to finish, for questions about pacing, splits and drift. The original FIT file can be saved too, for tools that want every reading.
 - **🎛️ Tunable.** Expose only the toolsets you need; women's health tools can be left out with one setting.
 - **🧪 Tested.** The test suite runs against a mock Personal API, and `make live-check` verifies every endpoint against your own account without printing a single value.
+- **🖱️ One click in Claude Desktop.** Open the `.mcpb` bundle, paste your key, done.
 - **🍺 Two commands to install.** `brew install tomkp/tap/garmin-mcp`, then `garmin-mcp setup` asks for your key, checks it and connects Claude Code.
 - **🐳 Docker or a single binary.** Streamable HTTP for a long-running service (with a required bearer token), or stdio for desktop clients.
 
@@ -50,6 +51,10 @@ garmin-mcp setup
 `setup` sends you to [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken) to create a Personal API key (choose **Create Key**, accept the terms and pick how long it should last), checks the key you paste in with Garmin, saves it where only you can read it, and offers to add the server to Claude Code. For other clients it prints the line to add to their settings.
 
 Now ask *"How did I sleep last night?"*.
+
+### Claude Desktop, without a terminal
+
+Download **[garmin-mcp.mcpb](https://github.com/tomkp/garmin-mcp/releases/latest/download/garmin-mcp.mcpb)** and open it (or drag it into **Settings → Extensions** in Claude Desktop). Choose **Install**, paste your Personal API key when Claude asks for it (it is kept in your system's keychain), and switch the extension on if it is still shown as disabled. Then start a new chat. Create the key in Garmin Connect under [Settings → Personal API key](https://connect.garmin.com/app/settings/personalApiToken). The one file works on macOS (Apple silicon and Intel) and Windows.
 
 ### Without Homebrew
 

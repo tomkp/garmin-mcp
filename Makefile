@@ -2,7 +2,7 @@ VERSION ?= 0.0.0-dev
 LDFLAGS := -s -w -X github.com/tomkp/garmin-mcp/internal/tools.Version=$(VERSION)
 export CGO_ENABLED := 0
 
-.PHONY: build dist test lint vuln docs docs-check image clean live-check live-check-ranges
+.PHONY: build dist bundle test lint vuln docs docs-check image clean live-check live-check-ranges
 
 build:
 	go build -trimpath -ldflags "$(LDFLAGS)" -o bin/garmin-mcp ./cmd/garmin-mcp
@@ -24,6 +24,26 @@ dist:
 		rm -r dist/$$name; \
 	done
 	cd dist && shasum -a 256 garmin-mcp_* > checksums.txt
+
+# The MCP Bundle that Claude Desktop installs with a double-click: one file for macOS
+# (a universal binary, ad-hoc signed) and Windows, written to dist/garmin-mcp.mcpb. The
+# name carries no version so that releases/latest/download/garmin-mcp.mcpb always works.
+# It needs lipo and codesign, so it is built on a Mac. Windows on Arm runs the amd64
+# binary under emulation.
+bundle:
+	rm -rf dist/bundle && mkdir -p dist/bundle/server
+	@set -e; for arch in amd64 arm64; do \
+		GOOS=darwin GOARCH=$$arch go build -trimpath -ldflags "$(LDFLAGS)" -o dist/bundle/garmin-mcp-$$arch ./cmd/garmin-mcp; \
+	done
+	lipo -create -output dist/bundle/server/garmin-mcp dist/bundle/garmin-mcp-amd64 dist/bundle/garmin-mcp-arm64
+	rm dist/bundle/garmin-mcp-amd64 dist/bundle/garmin-mcp-arm64
+	codesign --sign - --force dist/bundle/server/garmin-mcp
+	GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/bundle/server/garmin-mcp.exe ./cmd/garmin-mcp
+	go run ./cmd/gen-tool-docs -manifest $(VERSION) > dist/bundle/manifest.json
+	cp LICENSE dist/bundle/
+	rm -f dist/garmin-mcp.mcpb
+	cd dist/bundle && zip -qr -X -9 ../garmin-mcp.mcpb .
+	rm -r dist/bundle
 
 test:
 	go test ./...

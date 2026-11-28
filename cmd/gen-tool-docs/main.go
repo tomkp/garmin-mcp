@@ -1,6 +1,7 @@
 // Command gen-tool-docs writes docs/tools.md from the registered tools and
 // prompts, so the reference can't drift from the code. With -check it fails
-// when the committed file is out of date.
+// when the committed file is out of date. With -manifest it prints the manifest
+// of the MCP Bundle instead (see manifest.go).
 package main
 
 import (
@@ -112,6 +113,7 @@ func cell(s string) string { return spaces.ReplaceAllString(strings.ReplaceAll(s
 func main() {
 	check := flag.Bool("check", false, "fail if docs/tools.md is out of date instead of writing it")
 	out := flag.String("o", "docs/tools.md", "output file")
+	bundle := flag.String("manifest", "", "print the MCP Bundle's manifest.json for this `version` instead")
 	flag.Parse()
 
 	// A client that is never used: listing tools doesn't touch Garmin.
@@ -147,6 +149,10 @@ func main() {
 			log.Fatal(err)
 		}
 		prompts = append(prompts, p)
+	}
+	if *bundle != "" {
+		_, _ = os.Stdout.Write(manifest(*bundle, all, registered))
+		return
 	}
 	saves := 0
 	for _, t := range all {
