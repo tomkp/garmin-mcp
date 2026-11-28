@@ -28,41 +28,50 @@ Ask about your data in plain English. The assistant picks from **30 tools** to l
 - **⏱️ Inside an activity.** Pace, heart rate, elevation, power and cadence sampled from start to finish, for questions about pacing, splits and drift. The original FIT file can be saved too, for tools that want every reading.
 - **🎛️ Tunable.** Expose only the toolsets you need; women's health tools can be left out with one setting.
 - **🧪 Tested.** The test suite runs against a mock Personal API, and `make live-check` verifies every endpoint against your own account without printing a single value.
+- **🍺 Two commands to install.** `brew install tomkp/tap/garmin-mcp`, then `garmin-mcp setup` asks for your key, checks it and connects Claude Code.
 - **🐳 Docker or a single binary.** Streamable HTTP for a long-running service (with a required bearer token), or stdio for desktop clients.
 
 ## Quick start
 
 You need a Garmin Connect account and an MCP client such as [Claude Code](https://claude.com/claude-code).
 
-**1. Create a Personal API key.** Sign in to Garmin Connect and open [Settings → Personal API key](https://connect.garmin.com/app/settings/personalApiToken). Choose **Create Key**, accept the terms and pick how long it should last (30, 90 or 180 days, or a year). Garmin shows the key once: save it where Garmin's own client keeps it.
+**1. Install it.** With [Homebrew](https://brew.sh), on macOS or Linux:
 
 ```sh
-mkdir -p ~/.config/garmin
-pbpaste > ~/.config/garmin/connect-personal-api-key     # or paste it in with an editor
-chmod 600 ~/.config/garmin/connect-personal-api-key
+brew install tomkp/tap/garmin-mcp
 ```
 
-**2. Get the binary.** Download the archive for your platform from the [latest release](https://github.com/tomkp/garmin-mcp/releases/latest) and unpack it, or install it with Go 1.26+:
+**2. Set it up.**
+
+```sh
+garmin-mcp setup
+```
+
+`setup` sends you to [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken) to create a Personal API key (choose **Create Key**, accept the terms and pick how long it should last), checks the key you paste in with Garmin, saves it where only you can read it, and offers to add the server to Claude Code. For other clients it prints the line to add to their settings.
+
+Now ask *"How did I sleep last night?"*.
+
+### Without Homebrew
+
+Download the archive for your platform from the [latest release](https://github.com/tomkp/garmin-mcp/releases/latest) and unpack it, or install it with Go 1.26+:
 
 ```sh
 go install github.com/tomkp/garmin-mcp/cmd/garmin-mcp@latest
 ```
 
-On macOS a downloaded binary is quarantined because it isn't signed: clear that with `xattr -d com.apple.quarantine ./garmin-mcp`. To build from a clone instead, run `make build`, which writes `bin/garmin-mcp`.
+Then run `./garmin-mcp setup` (or `garmin-mcp setup` after `go install`). On macOS a downloaded binary is quarantined because it isn't signed: clear that first with `xattr -d com.apple.quarantine ./garmin-mcp`. To build from a clone instead, run `make build`, which writes `bin/garmin-mcp`.
 
-**3. Check it works.**
+### By hand
 
-```sh
-./garmin-mcp status     # fetches a token and your profile
-```
-
-**4. Connect your assistant** (stdio):
+Everything `setup` does can be done yourself. Save the key where Garmin's own client keeps it, check it, and add the server:
 
 ```sh
+mkdir -p ~/.config/garmin
+pbpaste > ~/.config/garmin/connect-personal-api-key     # or paste it in with an editor
+chmod 600 ~/.config/garmin/connect-personal-api-key
+garmin-mcp status                                       # fetches a token and your profile
 claude mcp add garmin -- /path/to/garmin-mcp
 ```
-
-Now ask *"How did I sleep last night?"*.
 
 If you'd rather not keep the key in a file, pass it in the environment instead: `claude mcp add garmin -e GARMIN_PERSONAL_API_KEY=... -- /path/to/garmin-mcp`.
 

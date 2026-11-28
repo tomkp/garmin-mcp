@@ -2,6 +2,7 @@
 // Garmin's official Personal API.
 //
 //	garmin-mcp              serve MCP (stdio, or Streamable HTTP with MCP_TRANSPORT=http)
+//	garmin-mcp setup        ask for a Personal API key, check it, save it and register with Claude Code
 //	garmin-mcp status       check the Personal API key by fetching a token and the profile
 //	garmin-mcp healthcheck  check the HTTP server is up (for Docker HEALTHCHECK)
 //	garmin-mcp version      print the version
@@ -42,6 +43,8 @@ func main() {
 	switch cmd {
 	case "serve":
 		err = serve()
+	case "setup":
+		err = setup()
 	case "status":
 		err = status()
 	case "healthcheck":
@@ -63,12 +66,15 @@ const usage = `Usage: garmin-mcp [command]
 
 Commands:
   serve        Serve MCP (default). stdio, or Streamable HTTP with MCP_TRANSPORT=http
+  setup        Set up from scratch: paste in a Personal API key, which is checked and
+               saved, and add the server to Claude Code
   status       Check the Personal API key: fetch a token and the profile it belongs to
   healthcheck  Exit 0 if the HTTP server answers /health (for Docker HEALTHCHECK)
   version      Print the version
 
-Create a Personal API key at https://connect.garmin.com/app/settings/personalApiToken and
-set GARMIN_PERSONAL_API_KEY, or save it to ~/.config/garmin/connect-personal-api-key.
+New here? Run "garmin-mcp setup". Or create a Personal API key yourself at
+https://connect.garmin.com/app/settings/personalApiToken and set GARMIN_PERSONAL_API_KEY,
+or save it to ~/.config/garmin/connect-personal-api-key.
 Configuration is by environment variable; see docs/configuration.md.
 `
 
@@ -141,29 +147,34 @@ func status() error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	out := client.Auth.Status()
-	var failure error
-	if client.Auth.HasKey() {
-		var profile map[string]any
-		if err := client.Get(ctx, "/userprofile-service/userprofile/settings", nil, &profile); err != nil {
-			out["working"] = false
-			out["problem"] = err.Error()
-			failure = errors.New("the Personal API key isn't working")
-		} else {
-			out = client.Auth.Status()
-			out["working"] = true
-			for _, k := range []string{"displayName", "timeZone", "measurementSystem"} {
-				if v, ok := profile[k]; ok && v != nil {
-					out[k] = v
-				}
-			}
-		}
-	} else {
-		failure = errors.New("no Personal API key is configured")
-	}
+	out, failure := check(ctx, client)
 	b, _ := json.MarshalIndent(out, "", "  ")
 	fmt.Println(string(b))
 	return failure
+}
+
+// check describes the key and token and, when there is a key, tries it by fetching the
+// profile. The error says in a few words why the key can't be used; the detail is in the
+// result's "problem".
+func check(ctx context.Context, client *garmin.Client) (map[string]any, error) {
+	out := client.Auth.Status()
+	if !client.Auth.HasKey() {
+		return out, errors.New("no Personal API key is configured")
+	}
+	var profile map[string]any
+	if err := client.Get(ctx, "/userprofile-service/userprofile/settings", nil, &profile); err != nil {
+		out["working"] = false
+		out["problem"] = err.Error()
+		return out, errors.New("the Personal API key isn't working")
+	}
+	out = client.Auth.Status()
+	out["working"] = true
+	for _, k := range []string{"displayName", "timeZone", "measurementSystem"} {
+		if v, ok := profile[k]; ok && v != nil {
+			out[k] = v
+		}
+	}
+	return out, nil
 }
 
 // healthcheck asks the running server for /health. It reads the same settings as serve

@@ -1,7 +1,8 @@
 name: Release
 
-# Pushing a tag such as v1.2.3 publishes a GitHub release with binaries for every platform
-# and a multi-arch image at ghcr.io/<owner>/garmin-mcp. The release notes are that
+# Pushing a tag such as v1.2.3 publishes a GitHub release with binaries for every platform,
+# a multi-arch image at ghcr.io/<owner>/garmin-mcp and (for a full release) the Homebrew
+# formula in <owner>/homebrew-tap. The release notes are that
 # version's section of CHANGELOG.md, so rename "Unreleased" before tagging (a pre-release
 # such as v1.2.3-rc.1 uses "Unreleased" as it stands).
 on:
@@ -97,3 +98,36 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           push: true
+
+  # Updates the formula in the tap so `brew install tomkp/tap/garmin-mcp` gets this release.
+  # It pushes with a deploy key for the tap, kept in the HOMEBREW_TAP_DEPLOY_KEY secret;
+  # without the secret the job does nothing. Pre-releases don't reach the tap.
+  homebrew:
+    needs: [check, binaries]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    env:
+      TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: env.TAP_KEY != ''
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          path: tap
+      - name: Write and push the formula
+        if: env.TAP_KEY != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern checksums.txt
+          mkdir -p tap/Formula
+          packaging/homebrew-formula.sh "$VERSION" checksums.txt > tap/Formula/garmin-mcp.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/garmin-mcp.rb
+          git diff --cached --quiet || git commit -m "garmin-mcp $VERSION"
+          git push
