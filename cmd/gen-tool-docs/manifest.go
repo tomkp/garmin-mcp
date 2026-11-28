@@ -11,6 +11,8 @@ import (
 
 type object = map[string]any
 
+const repo = "https://github.com/tomkp/garmin-mcp"
+
 // manifest is the manifest.json of the MCP Bundle (.mcpb) that Claude Desktop installs:
 // https://github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md. It is generated so
 // the version and the list of tools can't drift from the code. The bundle holds a
@@ -26,7 +28,6 @@ func manifest(version string, all []*mcp.Tool, registered map[string]tools.Info)
 			listed = append(listed, object{"name": t.Name, "description": t.Title})
 		}
 	}
-	const repo = "https://github.com/tomkp/garmin-mcp"
 	m := object{
 		"manifest_version": "0.3",
 		"name":             "garmin-mcp",
@@ -42,6 +43,7 @@ func manifest(version string, all []*mcp.Tool, registered map[string]tools.Info)
 		"documentation": repo + "#readme",
 		"support":       repo + "/issues",
 		"license":       "MIT",
+		"icon":          "icon.png",
 		"keywords":      []string{"garmin", "garmin connect", "fitness", "health", "running", "cycling", "sleep", "hrv"},
 		// The data comes from Garmin and goes nowhere but the assistant that asked for it.
 		"privacy_policies": []string{"https://www.garmin.com/en-US/privacy/connect/policy/"},
@@ -85,6 +87,57 @@ func manifest(version string, all []*mcp.Tool, registered map[string]tools.Info)
 		},
 		"tools":             listed,
 		"prompts_generated": true,
+	}
+	b, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		panic(err)
+	}
+	return append(b, '\n')
+}
+
+// registryDescription is what the MCP Registry lists the server as. It allows 100 characters.
+const registryDescription = "Read your own Garmin Connect data (activities, sleep, HRV and more) via the official Personal API"
+
+// serverJSON is the server.json published to the MCP Registry
+// (https://registry.modelcontextprotocol.io), which is where clients and directories
+// look servers up. It points at a release's MCP Bundle; sha256 is that file's checksum,
+// which clients check before installing it.
+func serverJSON(version, sha256 string) []byte {
+	m := object{
+		"$schema":     "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+		"name":        "io.github.tomkp/garmin-mcp",
+		"title":       "Garmin Connect",
+		"description": registryDescription,
+		"version":     version,
+		"repository":  object{"url": repo, "source": "github"},
+		"icons": []object{{
+			"src":      "https://raw.githubusercontent.com/tomkp/garmin-mcp/main/packaging/icon.png",
+			"mimeType": "image/png",
+			"sizes":    []string{"512x512"},
+		}},
+		"packages": []object{{
+			"registryType": "mcpb",
+			"identifier":   repo + "/releases/download/v" + version + "/garmin-mcp.mcpb",
+			"fileSha256":   sha256,
+			"transport":    object{"type": "stdio"},
+			"environmentVariables": []object{
+				{
+					"name":        "GARMIN_PERSONAL_API_KEY",
+					"description": "Your Personal API key, from Garmin Connect under Settings → Personal API key",
+					"isRequired":  true,
+					"isSecret":    true,
+				},
+				{
+					"name":        "GARMIN_TOOLSETS",
+					"description": "Toolsets to offer, separated by commas: account, activities, health, sleep, body, womens_health, raw. The default is all but raw.",
+				},
+				{
+					"name":        "GARMIN_FILES_DIR",
+					"description": "A folder where an activity's original FIT file may be saved. Unset, the server saves no files.",
+					"format":      "filepath",
+				},
+			},
+		}},
 	}
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {

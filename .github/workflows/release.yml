@@ -117,6 +117,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" dist/garmin-mcp.mcpb
 
+  # Lists the release, by its bundle, in the MCP Registry. Pre-releases aren't listed.
+  registry:
+    needs: bundle
+    if: ${{ !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/registry.yml
+    with:
+      tag: ${{ github.ref_name }}
+
   # Updates the formula in the tap so `brew install tomkp/tap/garmin-mcp` gets this release.
   # It pushes with a deploy key for the tap, kept in the HOMEBREW_TAP_DEPLOY_KEY secret;
   # without the secret the job does nothing. Pre-releases don't reach the tap.
