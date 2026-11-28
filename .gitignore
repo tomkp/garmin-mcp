@@ -6,3 +6,6 @@
 token*.json
 *.fit
 activity-*.zip
+# Copied from packaging/ when the site is published; `make site` copies them for a local look.
+/site/icon.svg
+/site/icon.png
