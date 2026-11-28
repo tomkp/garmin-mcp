@@ -53,6 +53,11 @@ func setup() error {
 	})
 }
 
+// say prints to the terminal. A failed write there has nowhere better to be reported.
+func (ui setupUI) say(format string, args ...any) {
+	_, _ = fmt.Fprintf(ui.out, format, args...)
+}
+
 func runSetup(ui setupUI) error {
 	cfg, client, err := load(false)
 	if err != nil {
@@ -64,21 +69,21 @@ func runSetup(ui setupUI) error {
 	out, failure := check(ctx, client)
 	switch {
 	case failure == nil:
-		fmt.Fprintf(ui.out, "A Personal API key is already set up (%v) and working.\n", out["api_key_source"])
+		ui.say("A Personal API key is already set up (%v) and working.\n", out["api_key_source"])
 	case cfg.Garmin.APIKey != "":
 		return fmt.Errorf("GARMIN_PERSONAL_API_KEY is set but isn't working: %v\nCorrect or unset it, then run setup again", out["problem"])
 	default:
 		if client.Auth.HasKey() {
-			fmt.Fprintf(ui.out, "The saved Personal API key isn't working: %v\nLet's replace it.\n\n", out["problem"])
+			ui.say("The saved Personal API key isn't working: %v\nLet's replace it.\n\n", out["problem"])
 		}
 		if out, err = askForKey(ctx, ui, cfg.Garmin); err != nil {
 			return err
 		}
 	}
 	if name, ok := out["displayName"]; ok {
-		fmt.Fprintf(ui.out, "Connected to Garmin Connect as %v.\n", name)
+		ui.say("Connected to Garmin Connect as %v.\n", name)
 	}
-	fmt.Fprintln(ui.out)
+	ui.say("\n")
 	register(ui, cfg.Garmin.APIKey != "")
 	return nil
 }
@@ -86,7 +91,7 @@ func runSetup(ui setupUI) error {
 // askForKey prompts for a key, checks that Garmin accepts it and only then saves it, so a
 // mistyped key never replaces a file that was there before.
 func askForKey(ctx context.Context, ui setupUI, g config.Garmin) (map[string]any, error) {
-	fmt.Fprintf(ui.out, `garmin-mcp reads your data with a Garmin Personal API key.
+	ui.say(`garmin-mcp reads your data with a Garmin Personal API key.
 
   1. Open %s
   2. Choose Create Key, accept the terms and pick how long it should last
@@ -122,7 +127,7 @@ Paste the key here and press Enter (it won't be shown): `, keyPage)
 	if err := os.Chmod(file, 0o600); err != nil {
 		return nil, err
 	}
-	fmt.Fprintf(ui.out, "The key works. Saved it to %s (readable only by you).\n", file)
+	ui.say("The key works. Saved it to %s (readable only by you).\n", file)
 	return out, nil
 }
 
@@ -133,35 +138,35 @@ func register(ui setupUI, keyFromEnv bool) {
 	claude, err := ui.lookPath("claude")
 	switch {
 	case err != nil:
-		fmt.Fprintf(ui.out, "Claude Code isn't installed here. If you install it, add the server with:\n\n  %s\n", manual)
+		ui.say("Claude Code isn't installed here. If you install it, add the server with:\n\n  %s\n", manual)
 	case func() bool { _, err := ui.run(claude, "mcp", "get", "garmin"); return err == nil }():
-		fmt.Fprintln(ui.out, "Claude Code already has a server named garmin, so it was left as it is.")
+		ui.say("Claude Code already has a server named garmin, so it was left as it is.\n")
 	case !confirm(ui, "Add garmin-mcp to Claude Code, for every project? [Y/n] "):
-		fmt.Fprintf(ui.out, "Left Claude Code alone. To add it later:\n\n  %s\n", manual)
+		ui.say("Left Claude Code alone. To add it later:\n\n  %s\n", manual)
 	default:
 		if msg, err := ui.run(claude, add...); err != nil {
-			fmt.Fprintf(ui.out, "Claude Code wouldn't add it (%v):\n%s\nTry it yourself with:\n\n  %s\n", err, strings.TrimSpace(msg), manual)
+			ui.say("Claude Code wouldn't add it (%v):\n%s\nTry it yourself with:\n\n  %s\n", err, strings.TrimSpace(msg), manual)
 		} else {
-			fmt.Fprintln(ui.out, `Added to Claude Code. Start a new session and ask "How did I sleep last night?"`)
+			ui.say("Added to Claude Code. Start a new session and ask \"How did I sleep last night?\"\n")
 		}
 	}
-	fmt.Fprintf(ui.out, `
+	ui.say(`
 For Claude Desktop, Cursor and other MCP clients, add this to the client's MCP settings:
 
   {"mcpServers": {"garmin": {"command": %q}}}
 `, ui.exe)
 	if keyFromEnv {
-		fmt.Fprintln(ui.out, "\nThe key came from GARMIN_PERSONAL_API_KEY, which a client won't have unless you give it the same variable.")
+		ui.say("\nThe key came from GARMIN_PERSONAL_API_KEY, which a client won't have unless you give it the same variable.\n")
 	}
 }
 
 // confirm asks a yes/no question. Enter means yes; no answer at all (input ran out, as it
 // does when the key was piped in) means no, so nothing is changed without being asked.
 func confirm(ui setupUI, question string) bool {
-	fmt.Fprint(ui.out, question)
+	ui.say("%s", question)
 	line, err := ui.in.ReadString('\n')
 	if err != nil && line == "" {
-		fmt.Fprintln(ui.out)
+		ui.say("\n")
 		return false
 	}
 	switch strings.ToLower(strings.TrimSpace(line)) {
@@ -178,7 +183,7 @@ func readSecret(in *bufio.Reader, out io.Writer) (string, error) {
 	line, err := in.ReadString('\n')
 	if restore != nil {
 		restore()
-		fmt.Fprintln(out)
+		_, _ = fmt.Fprintln(out)
 	}
 	if err != nil && line == "" {
 		return "", err
@@ -207,7 +212,7 @@ func hideInput() func() {
 	go func() {
 		if _, ok := <-sig; ok {
 			_ = stty("echo")
-			fmt.Fprintln(os.Stderr)
+			_, _ = fmt.Fprintln(os.Stderr)
 			os.Exit(130)
 		}
 	}()
