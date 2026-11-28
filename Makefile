@@ -2,7 +2,7 @@ VERSION ?= 0.0.0-dev
 LDFLAGS := -s -w -X github.com/tomkp/garmin-mcp/internal/tools.Version=$(VERSION)
 export CGO_ENABLED := 0
 
-.PHONY: build dist bundle icon test lint vuln docs docs-check image clean live-check live-check-ranges
+.PHONY: build dist bundle icon site test lint vuln docs docs-check image clean live-check live-check-ranges
 
 build:
 	go build -trimpath -ldflags "$(LDFLAGS)" -o bin/garmin-mcp ./cmd/garmin-mcp
@@ -48,6 +48,11 @@ bundle:
 # Renders the bundle's icon from its SVG source (needs rsvg-convert, from librsvg).
 icon:
 	rsvg-convert -w 512 -h 512 packaging/icon.svg -o packaging/icon.png
+
+# Serves the website in site/ at http://127.0.0.1:8791 for a look before it is published.
+site:
+	cp packaging/icon.svg packaging/icon.png site/
+	cd site && python3 -m http.server 8791 --bind 127.0.0.1
 
 test:
 	go test ./...

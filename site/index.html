@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>garmin-mcp: ask Claude about your Garmin data</title>
+<meta name="description" content="Connect Claude to your Garmin Connect account and ask about your runs, rides, sleep and recovery in plain English. Open source, read-only, and built on Garmin's official Personal API.">
+<meta property="og:title" content="garmin-mcp: ask Claude about your Garmin data">
+<meta property="og:description" content="Ask about your runs, rides, sleep and recovery in plain English. Open source, read-only, built on Garmin's official Personal API.">
+<meta property="og:image" content="https://tomkp.github.io/garmin-mcp/icon.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top wrap">
+  <a class="brand" href="./"><img src="icon.svg" width="28" height="28" alt="">garmin-mcp</a>
+  <nav>
+    <a href="#install">Install</a>
+    <a href="https://github.com/tomkp/garmin-mcp/blob/main/docs/tools.md">What it reads</a>
+    <a href="https://github.com/tomkp/garmin-mcp">GitHub</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero wrap">
+  <div class="pitch">
+    <h1>Ask Claude about your Garmin data.</h1>
+    <p class="lede">Your watch records a great deal. garmin-mcp lets Claude read it, so you can ask about your runs, rides, sleep and recovery in plain English and get an answer drawn from your own numbers.</p>
+    <p class="actions">
+      <a class="button" href="https://github.com/tomkp/garmin-mcp/releases/latest/download/garmin-mcp.mcpb">Download for Claude Desktop</a>
+      <a class="quiet" href="#install">or install another way</a>
+    </p>
+    <p class="small">Free and open source. macOS and Windows. You'll need a Garmin Connect account.</p>
+  </div>
+
+  <figure class="exchange">
+    <p class="asked">Am I recovered enough for intervals today?</p>
+    <div class="answer">
+      <p>Probably not today. You slept 6h&nbsp;05m against the 7h&nbsp;50m Garmin says you needed, and your overnight HRV was 41&nbsp;ms, below your 48–62&nbsp;ms baseline for the second night running.</p>
+      <p>Your resting heart rate is 4&nbsp;bpm above its two-week average, and you've done three hard sessions in five days. I'd keep today easy and move the intervals to Thursday.</p>
+    </div>
+    <figcaption>An example. The figures are made up; yours come from your watch.</figcaption>
+  </figure>
+</section>
+
+<svg class="trace" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 34 H430 L452 18 L478 50 L506 6 L530 34 H1200" />
+</svg>
+
+<section class="wrap split">
+  <h2>Things to ask</h2>
+  <ol class="questions">
+    <li>Give me my morning briefing.</li>
+    <li>How did yesterday's run compare with my other long runs this month?</li>
+    <li>How have I been sleeping over the last two weeks, and what do the bad nights have in common?</li>
+    <li>Is my resting heart rate trending up? Show me the last 90 days.</li>
+    <li>Summarise my training by week since January.</li>
+    <li>Did I go out too fast on Sunday? Look at my pace and heart rate through the race.</li>
+  </ol>
+</section>
+
+<section class="wrap split">
+  <h2>What it can read</h2>
+  <div>
+    <dl class="reads">
+      <div><dt>Activities</dt><dd>Runs, rides, swims, walks and strength sessions, with pace, heart rate, elevation and power from start to finish.</dd></div>
+      <div><dt>Sleep</dt><dd>Stages, score and how much sleep Garmin says you needed, for one night or many.</dd></div>
+      <div><dt>Recovery</dt><dd>Overnight HRV, resting heart rate, stress and Body Battery.</dd></div>
+      <div><dt>Day to day</dt><dd>Steps, calories, intensity minutes, hydration and blood oxygen.</dd></div>
+      <div><dt>Fitness</dt><dd>VO2 max, fitness age and heart rate zones.</dd></div>
+      <div><dt>Body</dt><dd>Weight, body composition, the food log and menstrual cycle tracking.</dd></div>
+    </dl>
+    <p class="note">The <a href="https://github.com/tomkp/garmin-mcp/blob/main/docs/tools.md">tool reference</a> lists everything. You can leave out any group you'd rather the assistant didn't see.</p>
+  </div>
+</section>
+
+<section class="wrap split" id="install">
+  <h2>Install</h2>
+  <div class="routes">
+    <div>
+      <h3>Claude Desktop</h3>
+      <ol class="steps">
+        <li><strong>Get a key from Garmin.</strong> Sign in to Garmin Connect, open <a href="https://connect.garmin.com/app/settings/personalApiToken">Settings → Personal API key</a> and choose Create Key. Copy it: Garmin shows it only once.</li>
+        <li><strong>Download <a href="https://github.com/tomkp/garmin-mcp/releases/latest/download/garmin-mcp.mcpb">garmin-mcp.mcpb</a></strong> and open it. Claude Desktop offers to install it.</li>
+        <li><strong>Choose Install, paste your key</strong> when Claude asks, and switch the extension on.</li>
+      </ol>
+      <p>Start a new chat and ask how you slept last night.</p>
+    </div>
+    <div>
+      <h3>Claude Code</h3>
+      <p>With <a href="https://brew.sh">Homebrew</a>, on macOS or Linux:</p>
+      <pre><code>brew install tomkp/tap/garmin-mcp
+garmin-mcp setup</code></pre>
+      <p><code>setup</code> sends you to Garmin for a key, checks the one you paste in, and adds the server to Claude Code.</p>
+      <h3>Anything else</h3>
+      <p>Windows and Linux downloads, Docker, and other assistants such as Cursor are in the <a href="https://github.com/tomkp/garmin-mcp/blob/main/docs/install.md">install guide</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split">
+  <h2>Is it safe?</h2>
+  <div class="plain">
+    <p><strong>It never sees your Garmin password.</strong> It uses Garmin's official <a href="https://developer.garmin.com/gc-developer-program/personal/personal-api">Personal API</a> with a key you create. Delete the key in Garmin Connect and it is cut off at once.</p>
+    <p><strong>It can only read.</strong> Garmin's Personal API has no way to change anything, so nothing here can edit or delete what's in your account.</p>
+    <p><strong>It runs on your own computer.</strong> There is no garmin-mcp service in the middle. Your data goes from Garmin to your computer, and what the assistant looks up goes to the assistant, like anything else you tell it.</p>
+    <p class="note">The <a href="https://github.com/tomkp/garmin-mcp/blob/main/docs/security.md">security notes</a> say what protects your data and what doesn't. The code is <a href="https://github.com/tomkp/garmin-mcp">open</a> for anyone to check.</p>
+  </div>
+</section>
+
+<section class="wrap split">
+  <h2>What it can't do</h2>
+  <div class="plain">
+    <p>Garmin's Personal API doesn't offer everything the Garmin Connect app shows. Training Status, Training Readiness, race predictions, personal records, lap splits, gear and training plans aren't available.</p>
+    <p>Nothing can be written: no uploading activities, logging weight or editing anything.</p>
+    <p>Keys expire, after a year at most. Garmin emails you beforehand, and you paste in a new one.</p>
+    <p>It reports what your data shows. It isn't medical advice.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>garmin-mcp is an independent community project, released under the <a href="https://github.com/tomkp/garmin-mcp/blob/main/LICENSE">MIT licence</a>. It is not affiliated with, endorsed by or sponsored by Garmin Ltd. or its subsidiaries. "Garmin", "Garmin Connect" and "Body Battery" are trademarks of Garmin Ltd. or its subsidiaries.</p>
+  <p><a href="https://github.com/tomkp/garmin-mcp">Source</a> · <a href="https://github.com/tomkp/garmin-mcp/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/tomkp/garmin-mcp/issues">Report a problem</a></p>
+</footer>
+
+</body>
+</html>
