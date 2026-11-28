@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Tool names, arguments, prompts and configuration variables are the public API.
 
-## Unreleased
+## 0.3.0 - 2026-11-28
 
 ### Added
 
