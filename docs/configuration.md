@@ -21,6 +21,8 @@ The server checks the configuration at startup and exits with a clear message if
 2. The key isn't sent with data requests. The server exchanges it for a bearer token (`POST /personalapitoken-service/personal-api/personal-api-key/token`), which lasts 24 hours or until the key expires, whichever is sooner. There are no refresh tokens: the server exchanges the key again.
 3. The token is cached in `GARMIN_TOKEN_FILE`, tied to the key it came from, so restarting the server (which stdio clients do often) doesn't ask Garmin for a new one each time. It is replaced an hour before it expires, and straight away if Garmin rejects it.
 
+`garmin-mcp setup` asks for a key, checks that Garmin accepts it and only then saves it to the key file (mode 600), so a mistyped key never replaces one that was there. It then offers to add the server to Claude Code for every project (`claude mcp add --scope user`), and changes nothing there without a yes. If a working key is already configured it leaves it alone.
+
 `garmin-mcp status` exchanges the key, fetches your profile and reports what it found; the `garmin_get_auth_status` tool reports the same without calling Garmin. Neither reveals the key or the token.
 
 ## What the assistant may see
@@ -46,6 +48,8 @@ The server checks the configuration at startup and exits with a clear message if
 `/health` answers `{"status":"ok"}` without authentication, for health checks.
 
 ## Connecting MCP clients
+
+`garmin-mcp setup` adds the server to Claude Code for you. To do it yourself:
 
 **Claude Code (stdio)**, with the key in its default file:
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Tool names, arguments, prompts and configuration variables are the public API.
 
+## 0.3.0 - 2026-11-28
+
+### Added
+
+- `garmin-mcp setup`: sets everything up from a fresh install. It asks for a Personal API key, checks it with Garmin before saving it to the key file, and offers to add the server to Claude Code.
+- Homebrew: `brew install tomkp/tap/garmin-mcp`, on macOS and Linux.
+
 ## 0.2.0 - 2026-11-27
 
 ### Added
