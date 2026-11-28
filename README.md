@@ -6,7 +6,7 @@
 
 garmin-mcp connects Claude, and other AI assistants, to your Garmin Connect account. You ask about your runs, rides, sleep and recovery in plain English, and the answer comes from your own numbers rather than general advice.
 
-<img src="site/shots/sleep.png" width="720" alt="Asked how last night's sleep was, the assistant gives the score, timing, sleep stages, heart rate and HRV, and compares the night with the rest of the week.">
+<img src="site/shots/sleep.png" width="820" alt="A card showing a night's sleep stages, beside the assistant's answer to 'How did I sleep last night?': the score, the timing, the stages and HRV, compared with the rest of the week.">
 
 ## Things to ask
 
@@ -17,7 +17,7 @@ garmin-mcp connects Claude, and other AI assistants, to your Garmin Connect acco
 - *"Summarise my training by week since January."*
 - *"What's happened to my weight and VO2 max this year?"*
 
-<img src="site/shots/pacing.png" width="720" alt="Asked whether Sunday's race started too fast, the assistant shows pace and heart rate for each quarter of a half marathon and explains what they mean.">
+<img src="site/shots/pacing.png" width="820" alt="A card showing pace falling and heart rate rising through a half marathon, beside the assistant's answer to 'Did I go out too fast on Sunday?'">
 
 *The pictures are illustrations with made-up figures. Real answers are worded by your assistant and use your own data.*
 

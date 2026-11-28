@@ -51,23 +51,69 @@
   <path d="M0 34 H430 L452 18 L478 50 L506 6 L530 34 H1200" />
 </svg>
 
-<section class="wrap split">
-  <h2>What you get back</h2>
-  <div class="shots">
-    <figure>
-      <img src="shots/sleep.png" width="910" height="497" alt="Asked how last night's sleep was, the assistant gives the score, timing, sleep stages, heart rate and HRV, and compares the night with the rest of the week.">
-      <figcaption>A night's sleep, with the week for comparison.</figcaption>
-    </figure>
-    <figure>
-      <img src="shots/pacing.png" width="910" height="619" alt="Asked whether Sunday's race started too fast, the assistant shows pace and heart rate for each quarter of a half marathon and explains what they mean." loading="lazy">
-      <figcaption>How one race unfolded, from the watch's own record of it.</figcaption>
-    </figure>
-    <figure>
-      <img src="shots/training.png" width="910" height="579" alt="Asked for a month of training by week, the assistant gives a table of sessions, time and distance, and comments on how quickly the load rose." loading="lazy">
-      <figcaption>A month of training, week by week.</figcaption>
-    </figure>
-    <p class="note">These are illustrations with made-up figures. Real answers are worded by your assistant and use your own data.</p>
-  </div>
+<section class="wrap examples">
+  <h2>From your watch, in plain English</h2>
+  <p class="intro">On the left, what Garmin recorded. On the right, what you get when you ask about it.</p>
+
+  <div class="pair" id="sleep">
+    <div class="card">
+      <p class="label">Sleep · last night</p>
+      <p class="figure">7h 21m <span>score 81</span></p>
+      <svg class="chart" viewBox="-44 -4 348 92" role="img" aria-label="Sleep stages through the night: mostly light sleep, with two spells of deep sleep early on and REM sleep later.">
+        <g class="axis"><text x="-44" y="11">Awake</text><text x="-44" y="28">REM</text><text x="-44" y="45">Light</text><text x="-44" y="62">Deep</text>
+        <text x="0" y="84">23:12</text><text x="150" y="84" text-anchor="middle">03:00</text><text x="300" y="84" text-anchor="end">06:58</text></g>
+        <rect class="st-light" x="0.0" y="34" width="12.3" height="15" rx="2"/><rect class="st-deep" x="12.9" y="51" width="21.9" height="15" rx="2"/><rect class="st-light" x="35.4" y="34" width="25.2" height="15" rx="2"/><rect class="st-rem" x="61.2" y="17" width="9.1" height="15" rx="2"/><rect class="st-light" x="70.8" y="34" width="31.6" height="15" rx="2"/><rect class="st-deep" x="103.0" y="51" width="20.6" height="15" rx="2"/><rect class="st-light" x="124.2" y="34" width="28.4" height="15" rx="2"/><rect class="st-rem" x="153.2" y="17" width="15.5" height="15" rx="2"/><rect class="st-awake" x="169.3" y="0" width="5.8" height="15" rx="2"/><rect class="st-light" x="175.8" y="34" width="34.8" height="15" rx="2"/><rect class="st-rem" x="211.2" y="17" width="14.9" height="15" rx="2"/><rect class="st-light" x="226.6" y="34" width="27.7" height="15" rx="2"/><rect class="st-awake" x="254.9" y="0" width="9.1" height="15" rx="2"/><rect class="st-rem" x="264.6" y="17" width="18.7" height="15" rx="2"/><rect class="st-light" x="283.9" y="34" width="15.5" height="15" rx="2"/>
+      </svg>
+    </div>
+    <div class="chat">
+      <p class="asked">How did I sleep last night?</p>
+      <p class="used"><img src="icon.svg" width="18" height="18" alt=""> Used Garmin Connect <code>garmin_get_sleep</code> <code>garmin_get_hrv</code></p>
+      <p>Pretty well. Your sleep score was <strong>81 (Good)</strong>. You were asleep at 23:12 and up at 06:58, for <strong>7h 21m</strong> of actual sleep, a little short of the 7h 40m Garmin estimated you needed.</p>
+      <p>You had 1h 34m of REM and 1h 08m of deep sleep, and were awake for 25 minutes. Your overnight HRV averaged <strong>58 ms</strong>, inside your usual 54–68 range.</p>
+      <p>That is your second-best night this week. Tuesday (score 64, 5h 50m) was the one that stands out.</p>
+    </div>
+  </div><!-- /pair -->
+
+  <div class="pair" id="pacing">
+    <div class="card">
+      <p class="label">Half marathon · Sunday</p>
+      <p class="figure">1:47:54 <span>21.1 km</span></p>
+      <svg class="chart" viewBox="0 -6 300 104" role="img" aria-label="Pace falling away and heart rate rising over the 21.1 kilometres of a half marathon.">
+        <g class="grid"><line x1="0" y1="80" x2="300" y2="80"/><line x1="71.1" y1="0" x2="71.1" y2="80"/><line x1="142.2" y1="0" x2="142.2" y2="80"/><line x1="213.3" y1="0" x2="213.3" y2="80"/></g>
+        <polyline class="line-hr" points="0.0,53.3 4.8,54.1 9.5,51.6 14.3,50.9 19.0,54.0 23.8,52.8 28.6,56.8 33.3,52.5 38.1,52.3 42.9,48.9 47.6,48.9 52.4,51.3 57.1,49.6 61.9,46.6 66.7,49.7 71.4,45.7 76.2,46.6 81.0,45.8 85.7,45.1 90.5,39.2 95.2,42.4 100.0,40.5 104.8,38.4 109.5,34.3 114.3,38.8 119.0,35.6 123.8,34.2 128.6,31.3 133.3,30.9 138.1,29.9 142.9,33.1 147.6,31.4 152.4,31.0 157.1,26.8 161.9,25.6 166.7,30.2 171.4,29.3 176.2,28.2 181.0,27.6 185.7,25.4 190.5,24.2 195.2,25.9 200.0,27.1 204.8,23.8 209.5,23.7 214.3,21.9 219.0,18.8 223.8,20.0 228.6,20.7 233.3,19.5 238.1,18.6 242.9,22.3 247.6,16.1 252.4,16.4 257.1,15.4 261.9,15.9 266.7,18.6 271.4,18.5 276.2,20.5 281.0,17.0 285.7,20.8 290.5,20.7 295.2,19.8 300.0,20.1"/>
+        <polyline class="line-pace" points="0.0,17.9 4.8,16.1 9.5,21.3 14.3,15.2 19.0,20.1 23.8,18.3 28.6,15.1 33.3,19.8 38.1,15.3 42.9,20.2 47.6,17.2 52.4,18.2 57.1,22.5 61.9,27.5 66.7,20.9 71.4,22.8 76.2,27.8 81.0,31.9 85.7,28.8 90.5,27.7 95.2,34.6 100.0,25.6 104.8,34.9 109.5,29.7 114.3,28.9 119.0,29.3 123.8,32.0 128.6,38.0 133.3,32.1 138.1,37.0 142.9,38.3 147.6,36.2 152.4,38.7 157.1,34.4 161.9,35.0 166.7,37.3 171.4,42.9 176.2,41.0 181.0,40.7 185.7,44.6 190.5,44.2 195.2,43.6 200.0,49.9 204.8,49.9 209.5,46.1 214.3,50.6 219.0,51.1 223.8,55.8 228.6,55.3 233.3,51.7 238.1,60.0 242.9,52.0 247.6,56.2 252.4,60.8 257.1,55.3 261.9,58.9 266.7,54.2 271.4,60.7 276.2,61.8 281.0,59.7 285.7,62.9 290.5,57.0 295.2,61.0 300.0,60.0"/>
+        <g class="axis"><text x="0" y="95">0 km</text><text x="71.1" y="95" text-anchor="middle">5</text><text x="142.2" y="95" text-anchor="middle">10</text><text x="213.3" y="95" text-anchor="middle">15</text><text x="300" y="95" text-anchor="end">21.1</text></g>
+      </svg>
+      <p class="key"><span class="k-pace">pace</span><span class="k-hr">heart rate</span></p>
+    </div>
+    <div class="chat">
+      <p class="asked">Did I go out too fast on Sunday?</p>
+      <p class="used"><img src="icon.svg" width="18" height="18" alt=""> Used Garmin Connect <code>garmin_list_activities</code> <code>garmin_get_activity_track</code></p>
+      <p>Yes, a little. You ran the first 5 km at <strong>4:52 /km</strong> and the last 6 km at <strong>5:22 /km</strong>, while your heart rate climbed from 158 to 171.</p>
+      <p>Slowing by 30 seconds a kilometre with a rising heart rate is the usual sign of starting above what you could hold. The course doesn't explain it: the second half was slightly downhill.</p>
+      <p>Starting at about 5:00 /km would probably have got you home in a similar time, and more comfortably.</p>
+    </div>
+  </div><!-- /pair -->
+
+  <div class="pair" id="training">
+    <div class="card">
+      <p class="label">Training · March</p>
+      <p class="figure">21 hours <span>19 sessions</span></p>
+      <svg class="chart" viewBox="0 -6 300 104" role="img" aria-label="Training time in each of four weeks: rising for three weeks, then lower in the fourth.">
+        <g class="grid"><line x1="0" y1="78" x2="300" y2="78"/></g>
+        <g class="axis"><rect class="bar" x="8" y="35.4" width="58" height="42.6" rx="3"/><text class="val" x="37" y="30.4" text-anchor="middle">4h 35m</text><text x="37" y="93" text-anchor="middle">2 Mar</text><rect class="bar" x="82" y="23.8" width="58" height="54.2" rx="3"/><text class="val" x="111" y="18.8" text-anchor="middle">5h 50m</text><text x="111" y="93" text-anchor="middle">9 Mar</text><rect class="bar" x="156" y="16.0" width="58" height="62.0" rx="3"/><text class="val" x="185" y="11.0" text-anchor="middle">6h 40m</text><text x="185" y="93" text-anchor="middle">16 Mar</text><rect class="bar" x="230" y="41.6" width="58" height="36.4" rx="3"/><text class="val" x="259" y="36.6" text-anchor="middle">3h 55m</text><text x="259" y="93" text-anchor="middle">23 Mar</text></g>
+      </svg>
+    </div>
+    <div class="chat">
+      <p class="asked">Summarise my training by week this month.</p>
+      <p class="used"><img src="icon.svg" width="18" height="18" alt=""> Used Garmin Connect <code>garmin_list_activities</code></p>
+      <p>Four weeks, 19 activities and 21 hours: a steady build from <strong>4h 35m</strong> to <strong>6h 40m</strong>, then an easier week of 3h 55m.</p>
+      <p>Running went 31, 38 and 44 km before dropping to 24 km. Rising by about 20% a week is on the quick side.</p>
+      <p>If last week was a planned easy week, that's a sensible shape. If it wasn't, it's worth asking what got in the way.</p>
+    </div>
+  </div><!-- /pair -->
+
+  <p class="note">Illustrations with made-up figures. Real answers are worded by your assistant and use your own data.</p>
 </section>
 
 <section class="wrap split">

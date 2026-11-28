@@ -49,8 +49,9 @@ bundle:
 icon:
 	rsvg-convert -w 512 -h 512 packaging/icon.svg -o packaging/icon.png
 
-# Draws the example conversations in site/shots/ (needs Chrome and Python's Pillow). Their
-# figures are made up: see packaging/screenshots/render.py.
+# Renders the README's pictures of the website's examples into site/shots/ (needs Chrome
+# and Python's Pillow). The examples themselves are in site/index.html; their figures are
+# made up.
 shots:
 	python3 packaging/screenshots/render.py
 
