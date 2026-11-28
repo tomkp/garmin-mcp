@@ -7,6 +7,9 @@
   --rule: #d8d1c2;
   --accent: #0f6b64;
   --wash: #ece6d8;
+  --card: #fdfbf6;
+  --warm: #c2742c;
+  --shadow: rgba(60, 48, 20, 0.45);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -20,6 +23,9 @@
     --rule: #32373a;
     --accent: #5fd4c4;
     --wash: #1e2326;
+    --card: #1b2023;
+    --warm: #e0a15e;
+    --shadow: rgba(0, 0, 0, 0.9);
   }
 }
 
@@ -86,6 +92,43 @@ h3 { font-size: 1.3rem; margin-bottom: 0.9rem; }
 .split p { margin: 0 0 1rem; max-width: 40em; }
 .note { color: var(--soft); font-size: 0.95rem; }
 
+/* Examples: a card of what the watch recorded beside the answer it leads to. */
+
+.examples { padding-top: 3rem; padding-bottom: 4rem; border-bottom: 1px solid var(--rule); }
+.examples .intro { color: var(--soft); margin: 0.75rem 0 3rem; }
+.pair { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: 3.5rem; align-items: center; margin-bottom: 3.5rem; }
+
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.4rem 1.5rem 1.25rem; box-shadow: 0 1px 0 var(--rule), 0 14px 30px -18px var(--shadow); transform: rotate(-1.2deg); }
+.pair:nth-of-type(even) .card { transform: rotate(1deg); }
+.card p { margin: 0; }
+.label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--soft); }
+.figure { font: 600 2.1rem/1.15 var(--serif); letter-spacing: -0.01em; margin: 0.3rem 0 1rem !important; }
+.figure span { font: 400 0.9rem var(--sans); letter-spacing: 0; color: var(--soft); margin-left: 0.4rem; }
+.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font: 9px var(--sans); fill: var(--soft); }
+.chart .val { fill: var(--ink); font-weight: 600; }
+.chart .grid line { stroke: var(--rule); stroke-width: 1; }
+.chart .bar { fill: var(--accent); }
+.chart .bar:last-of-type { opacity: 0.45; }
+.st-deep { fill: var(--accent); }
+.st-light { fill: var(--accent); opacity: 0.38; }
+.st-rem { fill: var(--warm); }
+.st-awake { fill: var(--soft); opacity: 0.55; }
+.line-pace, .line-hr { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.line-pace { stroke: var(--ink); }
+.line-hr { stroke: var(--warm); }
+.key { display: flex; gap: 1.1rem; font-size: 0.75rem; color: var(--soft); margin-top: 0.4rem !important; }
+.key span::before { content: ""; display: inline-block; width: 0.9rem; height: 2px; vertical-align: middle; margin-right: 0.4rem; }
+.k-pace::before { background: var(--ink); }
+.k-hr::before { background: var(--warm); }
+
+.chat p { margin: 0 0 0.8rem; max-width: 36em; }
+.chat .asked { font-family: var(--sans); font-style: normal; font-size: 1rem; line-height: 1.5; width: fit-content; background: var(--wash); border-radius: 1rem; padding: 0.55rem 1rem; margin: 0 0 1rem; }
+.chat .asked::before, .chat .asked::after { content: none; }
+.used { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--soft); }
+.used img { border-radius: 4px; }
+.used code { font-size: 0.74rem; border: 1px solid var(--rule); border-radius: 4px; padding: 0.05rem 0.35rem; }
+
 .questions { list-style: none; margin: 0; padding: 0; counter-reset: q; }
 .questions li { counter-increment: q; display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; font-family: var(--serif); font-style: italic; font-size: 1.4rem; line-height: 1.35; padding: 0.9rem 0; border-top: 1px solid var(--rule); }
 .questions li:first-child { border-top: 0; padding-top: 0; }
@@ -116,6 +159,8 @@ footer p { margin: 0 0 0.75rem; max-width: 60em; }
   .hero { grid-template-columns: 1fr; gap: 3rem; padding-top: 2.5rem; padding-bottom: 3rem; }
   .split { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 3rem; padding-bottom: 3rem; }
   .reads, .routes { grid-template-columns: 1fr; }
+  .pair { grid-template-columns: 1fr; gap: 1.75rem; margin-bottom: 3.5rem; }
+  .card { max-width: 24rem; }
   .top nav { gap: 1rem; }
   .questions li { font-size: 1.2rem; }
 }

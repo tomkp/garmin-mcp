@@ -6,9 +6,7 @@
 
 garmin-mcp connects Claude, and other AI assistants, to your Garmin Connect account. You ask about your runs, rides, sleep and recovery in plain English, and the answer comes from your own numbers rather than general advice.
 
-> **"Am I recovered enough for intervals today?"**
->
-> *Probably not today. You slept 6h 05m against the 7h 50m Garmin says you needed, your overnight HRV was 41 ms, below your 48–62 ms baseline for the second night running, and your resting heart rate is 4 bpm above its two-week average. You've also done three hard sessions in five days. I'd keep today easy and move the intervals to Thursday.*
+<img src="site/shots/sleep.png" width="820" alt="A card showing a night's sleep stages, beside the assistant's answer to 'How did I sleep last night?': the score, the timing, the stages and HRV, compared with the rest of the week.">
 
 ## Things to ask
 
@@ -18,6 +16,10 @@ garmin-mcp connects Claude, and other AI assistants, to your Garmin Connect acco
 - *"Is my resting heart rate trending up? Show me the last 90 days."*
 - *"Summarise my training by week since January."*
 - *"What's happened to my weight and VO2 max this year?"*
+
+<img src="site/shots/pacing.png" width="820" alt="A card showing pace falling and heart rate rising through a half marathon, beside the assistant's answer to 'Did I go out too fast on Sunday?'">
+
+*The pictures are illustrations with made-up figures. Real answers are worded by your assistant and use your own data.*
 
 It can read your activities (with pace, heart rate, elevation and power from start to finish), sleep, HRV, heart rate, stress, Body Battery, steps, blood oxygen, VO2 max, fitness age, weight, food log and menstrual cycle. The [tool reference](docs/tools.md) has the full list.
 
