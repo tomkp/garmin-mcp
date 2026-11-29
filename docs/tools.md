@@ -36,7 +36,7 @@ The connection to Garmin, the user's profile settings and heart rate zones, and 
 
 ### garmin_get_auth_status
 
-Whether a Garmin Personal API key is configured, where it comes from, and whether a token is held and when it expires. Never shows the key or the token. Use it when another tool reports a problem with the key.
+Whether a Garmin Personal API key is configured, where it comes from, and whether a token is held and when it expires. Never shows the key or the token. Use it when another tool reports a problem with the key. Also gives the server's version and, when a newer one has been released, update_available with how to get it: pass that on to the user.
 
 _No arguments._
 

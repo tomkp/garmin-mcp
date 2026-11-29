@@ -33,6 +33,7 @@ The server checks the configuration at startup and exits with a clear message if
 | `GARMIN_FILES_DIR` | | A directory `garmin_download_activity` may save files to. Unset, that tool isn't offered. |
 | `GARMIN_RAW_ALLOWED_PATHS` | | Limit the raw API tool to these path prefixes, such as `/usersummary-service,/sleep-service`. |
 | `GARMIN_MAX_RESULT_CHARS` | `80000` | The largest result a tool returns. A larger one is refused with advice on asking for less (fewer days, or `fields`), rather than being cut off by the client. `0` removes the limit. |
+| `GARMIN_UPDATE_CHECK` | `true` | Ask github.com, at most once a day, whether a newer release exists, and say so in `garmin-mcp status` and the `garmin_get_auth_status` tool. The request carries no key or token and nothing about you or your data, and nothing is installed. The answer is kept in `update-check.json` beside the token file. Development builds and pre-releases never ask. |
 
 ## MCP transport
 

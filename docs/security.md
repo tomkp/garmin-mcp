@@ -37,6 +37,7 @@ These are enforced by garmin-mcp, not Garmin: the key itself can still read ever
 - The token cache is written atomically with mode 0600 in a 0700 directory. It holds the token and a hash tying it to the key, not the key.
 - Tool output never includes the key or a token; `garmin_get_auth_status` reports only where the key comes from and when the token expires, and warns if the key file is readable by other users.
 - Requests to Garmin never follow redirects, so the key and token can't be sent anywhere but the configured `https://` URL. Paths are checked so that nothing a model passes (to the raw tool, say) can point a request at another host.
+- The only other place the server contacts is github.com, at most once a day, to learn the version of the latest release (`GARMIN_UPDATE_CHECK=false` stops it). That request carries no key or token, and the only thing taken from the answer is a version number of the form `1.2.3`.
 - Error messages quoted from Garmin are stripped of control characters and quotes and cut short, so they can't pass for garmin-mcp's own text.
 
 ## The HTTP server

@@ -55,6 +55,11 @@ type Tools struct {
 	// MaxResultChars is the largest result a tool returns (GARMIN_MAX_RESULT_CHARS). A
 	// larger one is refused with advice on asking for less. 0 means no limit.
 	MaxResultChars int
+	// UpdateCheck lets the server ask GitHub, once a day, whether a newer release exists
+	// (GARMIN_UPDATE_CHECK). Load turns it on by default.
+	UpdateCheck bool
+	// UpdateNotice, when set, returns the sentence that says a newer release exists, or "".
+	UpdateNotice func() string
 }
 
 // DefaultMaxResultChars keeps a result within what MCP clients accept from one tool
@@ -306,6 +311,9 @@ func Load(env Env) (*Config, error) {
 		if t.MaxResultChars, err = strconv.Atoi(v); err != nil || t.MaxResultChars < 0 {
 			return nil, fmt.Errorf("GARMIN_MAX_RESULT_CHARS must be a number of characters, or 0 for no limit, got %q", v)
 		}
+	}
+	if t.UpdateCheck, err = boolValue("GARMIN_UPDATE_CHECK", get("GARMIN_UPDATE_CHECK"), true); err != nil {
+		return nil, err
 	}
 	return cfg, firstErr
 }

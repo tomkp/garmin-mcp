@@ -22,6 +22,7 @@ make docs-check   # CI's check that docs/tools.md matches the code
 | `internal/garmin/` | The API client: key and token (`auth.go`), requests, retries and downloads (`client.go`) |
 | `internal/garmin/garmintest/` | A mock Personal API for tests |
 | `internal/tools/` | The MCP tools, one file per area, plus dates and ranges (`dates.go`), output shaping (`shape.go`) and prompts (`prompts.go`) |
+| `internal/update/` | The daily check for a newer release, reported by the connection status tool and `status` |
 | `internal/httpserver/` | Streamable HTTP with bearer auth and a Host/Origin allow-list |
 
 ## How a tool call flows
