@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -29,6 +30,7 @@ import (
 	"github.com/tomkp/garmin-mcp/internal/garmin"
 	"github.com/tomkp/garmin-mcp/internal/httpserver"
 	"github.com/tomkp/garmin-mcp/internal/tools"
+	"github.com/tomkp/garmin-mcp/internal/update"
 )
 
 func main() {
@@ -120,6 +122,14 @@ func serve() error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	// The first call starts the daily check for a newer release; its answer is in the
+	// connection status tool from then on.
+	updates := updateChecker(cfg)
+	cfg.Tools.UpdateNotice = updates.Notice
+	if notice := updates.Notice(); notice != "" {
+		log.Print(notice)
+	}
+
 	server := tools.NewServer(client, cfg.Tools, nil)
 	if cfg.Transport == "stdio" {
 		err := server.Run(ctx, &mcp.StdioTransport{})
@@ -141,16 +151,34 @@ func serve() error {
 // status exchanges the key for a token and fetches the profile, so a bad or expired key
 // is found before an assistant trips over it.
 func status() error {
-	_, client, err := load(false)
+	cfg, client, err := load(false)
 	if err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	out, failure := check(ctx, client)
+	out["version"] = tools.Version
+	if notice := updateChecker(cfg).NoticeNow(ctx); notice != "" {
+		out["update_available"] = notice
+	}
 	b, _ := json.MarshalIndent(out, "", "  ")
 	fmt.Println(string(b))
 	return failure
+}
+
+// updateChecker is the daily check for a newer release, or nil when it is switched off
+// or this isn't a release. Its answer is kept beside the token file; with no token file
+// (GARMIN_TOKEN_FILE=none) nothing is written and it lasts as long as the process.
+func updateChecker(cfg *config.Config) *update.Checker {
+	if !cfg.Tools.UpdateCheck {
+		return nil
+	}
+	cache := ""
+	if cfg.Garmin.TokenFile != "" {
+		cache = filepath.Join(filepath.Dir(cfg.Garmin.TokenFile), "update-check.json")
+	}
+	return update.New(tools.Version, cache)
 }
 
 // check describes the key and token and, when there is a key, tries it by fetching the

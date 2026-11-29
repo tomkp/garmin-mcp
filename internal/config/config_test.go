@@ -146,3 +146,15 @@ func TestRawAllow(t *testing.T) {
 		t.Error("no allow-list should allow everything")
 	}
 }
+
+func TestTheUpdateCheckIsOnUnlessSwitchedOff(t *testing.T) {
+	for value, want := range map[string]bool{"": true, "true": true, "false": false} {
+		cfg, err := load(t, map[string]string{"GARMIN_UPDATE_CHECK": value})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Tools.UpdateCheck != want {
+			t.Errorf("GARMIN_UPDATE_CHECK=%q: UpdateCheck = %v", value, cfg.Tools.UpdateCheck)
+		}
+	}
+}

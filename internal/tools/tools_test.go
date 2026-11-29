@@ -772,3 +772,14 @@ func TestATrackThatIsTooLargeSaysHowToShrinkIt(t *testing.T) {
 		t.Errorf("too large: %q", errText)
 	}
 }
+
+func TestAuthStatusSaysWhenThereIsANewerRelease(t *testing.T) {
+	if out := newEnv(t).ok("garmin_get_auth_status", nil); out["version"] != Version || out["update_available"] != nil {
+		t.Errorf("without a notice: %v", out)
+	}
+	o := config.AllTools()
+	o.UpdateNotice = func() string { return "garmin-mcp 9.9.9 has been released" }
+	if out := newEnv(t, o).ok("garmin_get_auth_status", nil); out["update_available"] != "garmin-mcp 9.9.9 has been released" {
+		t.Errorf("with a notice: %v", out)
+	}
+}

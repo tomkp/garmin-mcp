@@ -69,6 +69,20 @@ claude mcp add --transport http garmin http://<docker-host>:8080/mcp \
   --header "Authorization: Bearer <MCP_AUTH_TOKEN>"
 ```
 
+## Updating
+
+Nothing updates itself. The server checks once a day whether a newer release exists, and `garmin-mcp status` and the connection status the assistant can ask for then say so. ([Configuration](configuration.md) has the setting that turns the check off.)
+
+| Installed with | To update |
+|---|---|
+| Claude Desktop | Download [garmin-mcp.mcpb](https://github.com/tomkp/garmin-mcp/releases/latest/download/garmin-mcp.mcpb) again, open it and install it as you did the first time. |
+| Homebrew | `brew upgrade garmin-mcp` |
+| A downloaded binary | Download the new archive from the [latest release](https://github.com/tomkp/garmin-mcp/releases/latest) and replace the old binary. |
+| `go install` | Run the same `go install ...@latest` command again. |
+| Docker | `docker pull ghcr.io/tomkp/garmin-mcp:latest` and start the container again, or, from a clone, `git pull` and `docker compose up -d --build`. |
+
+The [changelog](../CHANGELOG.md) says what changed, with anything that needs action marked **Breaking:**.
+
 ## Toolsets
 
 | Toolset | What's covered |
