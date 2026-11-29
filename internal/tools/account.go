@@ -79,8 +79,8 @@ func registerAccount(c *Context) {
 	}, func(ctx context.Context, _ NoArgs) (any, error) {
 		status := c.Client.Auth.Status()
 		status["version"] = Version
-		if c.Tools.UpdateNotice != nil {
-			if notice := c.Tools.UpdateNotice(); notice != "" {
+		if c.UpdateNotice != nil {
+			if notice := c.UpdateNotice(); notice != "" {
 				status["update_available"] = notice
 			}
 		}
